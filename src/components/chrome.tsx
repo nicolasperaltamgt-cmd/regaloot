@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { logout } from "@/server/actions";
 import { Logo } from "./logo";
 
@@ -19,17 +19,20 @@ export type Who = { name: string; home: string } | null;
 export function Header({ who, real }: { who: Who; real?: boolean }) {
   const links = real ? realLinks : demoLinks;
   const [open, set] = useState(false), path = usePathname();
+  const [top, setTop] = useState(true), over = real && path === "/" && top && !open;
   useEffect(() => set(false), [path]);
+  useEffect(() => { const f = () => setTop(scrollY < 12); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
+  useEffect(() => { document.documentElement.style.overflow = open ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [open]);
   return (
-    <header className="sticky top-0 z-50 bg-bg/92 backdrop-blur-md">
-      <div className="wrap flex h-[72px] items-center gap-2">
+    <header data-over={over || undefined} className="site-head sticky top-0 z-50">
+      <div className="wrap flex h-16 items-center gap-2 lg:h-[72px]">
         <Link href="/" aria-label="Regaloot Beta, inicio" className="mr-auto"><Logo /></Link>
         <nav aria-label="Principal" className="hidden items-center xl:flex">{links.map(([h, t]) => <Link key={h} href={h} className="rounded-xl px-4 py-2.5 font-medium hover:bg-surface aria-[current=page]:text-brand-ink" aria-current={path === h ? "page" : undefined}>{t}</Link>)}</nav>
-        <ThemeBtn />
+        <span className="hidden sm:block"><ThemeBtn /></span>
         {who ? <Link href={who.home} className="btn btn-ink btn-sm hidden whitespace-nowrap sm:inline-flex">Mi panel</Link> : <><Link href="/ingresar" className="btn btn-sm hidden hover:bg-surface sm:inline-flex">Ingresar</Link><Link href="/crear" className="btn btn-main btn-sm hidden whitespace-nowrap sm:inline-flex">Creá tu Regaloot</Link></>}
-        <button className="icon-btn xl:hidden" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => set(!open)}>{open ? <X /> : <Menu />}</button>
+        <button className="icon-btn -mr-2 xl:hidden" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => set(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
-      {open && <nav aria-label="Menú" className="wrap grid gap-1 pb-6 xl:hidden">{links.map(([h, t]) => <Link key={h} href={h} onClick={() => set(false)} className="rounded-xl py-3 font-display text-2xl font-bold">{t}</Link>)}{who && <Link href={who.home} onClick={() => set(false)} className="btn btn-main mt-3">Mi panel</Link>}{!who && <div className="mt-3 grid gap-3"><Link href="/crear" className="btn btn-main">Creá tu Regaloot</Link><Link href="/ingresar" className="btn btn-line">Ingresar</Link></div>}</nav>}
+      {open && <nav aria-label="Menú" className="wrap flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto overscroll-contain pb-[max(24px,env(safe-area-inset-bottom))] pt-4 lg:h-[calc(100dvh-72px)] xl:hidden"><div className="divide-y">{links.map(([h, t]) => <Link key={h} href={h} onClick={() => set(false)} aria-current={path === h ? "page" : undefined} className="flex items-center justify-between py-4 font-display text-[1.75rem] font-bold leading-tight aria-[current=page]:text-brand-ink">{t}<ArrowRight size={24} className="text-brand-ink" /></Link>)}</div><div className="mt-auto grid gap-3 pt-8"><div className="flex items-center justify-between text-muted sm:hidden">Modo claro u oscuro<ThemeBtn /></div>{who ? <Link href={who.home} onClick={() => set(false)} className="btn btn-main min-h-14 text-lg">Mi panel</Link> : <><Link href="/crear" onClick={() => set(false)} className="btn btn-main min-h-14 text-lg">Creá tu Regaloot</Link><Link href="/ingresar" onClick={() => set(false)} className="btn btn-line min-h-14 text-lg">Ingresar</Link></>}</div></nav>}
     </header>
   );
 }
@@ -46,8 +49,8 @@ export function Footer({ real, sells }: { real?: boolean; sells?: boolean }) {
   ];
   return (
     <footer className="border-t">
-      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div><Logo /><p className="mt-4 max-w-xs text-muted">Compartí tu contenido, no tu dirección.</p><p className="text-muted" lang="en">Real gifts. Private address.</p></div>
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-10 md:py-14">
+        <div className="max-md:col-span-2"><Logo /><p className="mt-4 max-w-xs text-muted">Compartí tu contenido, no tu dirección.</p><p className="text-muted" lang="en">Real gifts. Private address.</p></div>
         {cols.map(([t, l]) => <nav key={t} aria-label={t}><p className="mb-2 font-semibold">{t}</p>{l.map(([h, x]) => <Link key={h} href={h} className="block py-2 text-muted hover:text-ink">{x}</Link>)}</nav>)}
       </div>
       <div className="wrap border-t py-6 text-sm text-muted">{real ? sells ? <>Versión Beta. <Link href="/ayuda#devoluciones" className="font-semibold text-ink underline">Botón de arrepentimiento</Link>.</> : "Versión Beta. Las compras todavía no están abiertas." : "Demostración de producto. Creadores, comercios, marcas y métricas son ficticios; los pagos y envíos son simulados."} Regaloot es independiente y no está afiliado a Kick. Fotos: <a className="underline" href="https://unsplash.com" rel="noreferrer" target="_blank">Unsplash</a>.</div>
