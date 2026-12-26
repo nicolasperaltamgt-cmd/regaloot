@@ -1,0 +1,3 @@
+import { ars } from "@/domain/finance";
+import type { Costs } from "@/domain/types";
+export const CostList = ({ c, brand }: { c: Costs; brand?: string | null }) => <dl className="grid gap-2.5">{([["Producto", c.price], ["Envío, tarifa única", c.ship], ["Cargo de servicio", c.service], ...(c.sponsor ? [[brand ? `Aporte de ${brand}` : "Aporte de la marca", -c.sponsor]] : [])] as [string, number][]).map(([t, v]) => <div key={t} className="flex justify-between gap-4 text-muted"><dt>{t}</dt><dd className="tabular-nums">{ars(v)}</dd></div>)}<div className="mt-1.5 flex items-baseline justify-between gap-4 border-t pt-3.5"><dt className="font-semibold">Total</dt><dd className="font-display text-2xl font-bold tabular-nums" data-testid="total">{ars(c.total)}</dd></div></dl>;

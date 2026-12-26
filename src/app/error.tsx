@@ -1,0 +1,2 @@
+"use client";
+export default function Err({ reset }: { reset: () => void }) { return <main id="contenido" className="wrap grid min-h-[70dvh] content-center justify-items-start gap-5"><h1 className="h2">No pudimos cargar esta pantalla</h1><p className="text-muted">Probá de nuevo. Si sigue pasando, volvé en unos minutos.</p><button className="btn btn-main" onClick={reset}>Reintentar</button></main>; }

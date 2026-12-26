@@ -1,0 +1,39 @@
+{
+  "name": "regaloot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3210",
+    "build": "next build",
+    "start": "next start -p 3210",
+    "real": "next build && node scripts/real.mjs",
+    "test:nube": "playwright test -c playwright.nube.config.ts",
+    "test:real": "playwright test -c playwright.real.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/engine.test.ts tests/asks.test.ts tests/cloud.test.ts",
+    "test:e2e": "next build && playwright test"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "magic-string": "0.30.17"
+  }
+}

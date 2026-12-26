@@ -1,0 +1,19 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+tsconfig.tsbuildinfo
+entrega
+capturas
+arte-violeta
+# Datos personales: no se suben
+scripts/dossier.mjs
+scripts/firma.mjs
+.claude
+.vercel
+.netlify
+# Material interno: contratos, mensajes, videos y retoques de imágenes
+scripts/*
+!scripts/real.mjs
+docs/PROMPTS-IMAGENES.md

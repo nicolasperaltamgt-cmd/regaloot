@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Paleta: cambiá estos valores (y src/config/brand.ts) para rebrandear. */
+:root, [data-theme="dark"] {
+  --brand: #53fc18; --logo: #53fc18; --logo-side: #2a9104; --brand-hover: #7dfd50; --onbrand: #051002;
+  --bg: #0a0b0a; --surface: #141715; --raised: #1f2421; --line: #2d342f; --ink: #f4f7f5; --muted: #a4aea7; --brand-ink: #53fc18;
+  --ok: #5fd39a; --ok-bg: #11301f; --warn: #f3bd5c; --warn-bg: #33260c; --bad: #ff8f8f; --bad-bg: #3a1518; --info-bg: #142b0b;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --logo: #2fb800; --logo-side: #1b6b00; --brand: #53fc18; --brand-hover: #3fe404;
+  --bg: #ffffff; --surface: #f2f6f3; --raised: #ffffff; --line: #dbe4dd; --ink: #0a0b0a; --muted: #54605a; --brand-ink: #1c6e00;
+  --ok: #0f6b41; --ok-bg: #def5e8; --warn: #7d4f00; --warn-bg: #fdf0d3; --bad: #b3201f; --bad-bg: #fde5e4; --info-bg: #dffdd3;
+  color-scheme: light;
+}
+@theme inline {
+  --color-brand: var(--brand); --color-onbrand: var(--onbrand); --color-brand-ink: var(--brand-ink); --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
+  --color-line: var(--line); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-warn: var(--warn); --color-warn-bg: var(--warn-bg); --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-info-bg: var(--info-bg);
+  --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif; --font-sans: var(--f-body), ui-sans-serif, system-ui, sans-serif;
+}
+@layer base {
+  * { border-color: var(--line); min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], summary, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+  ::selection { background: var(--brand); color: var(--onbrand); }
+}
+@layer components {
+  .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left)); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 14px; font-weight: 650; text-align: center; line-height: 1.15; transition: background .16s, transform .16s, border-color .16s, opacity .16s; }
+  .btn:active { transform: scale(.97); } .btn:disabled { opacity: .5; }
+  .btn-main { background: var(--brand); color: var(--onbrand); } .btn-main:hover { background: var(--brand-hover); }
+  .btn-ink { background: var(--ink); color: var(--bg); } .btn-ink:hover { opacity: .88; }
+  .btn-line { border: 1.5px solid var(--line); background: transparent; } .btn-line:hover { border-color: var(--muted); }
+  .btn-bad { background: var(--bad-bg); color: var(--bad); }
+  .btn-sm { min-height: 44px; padding: 0 16px; font-size: 15px; border-radius: 12px; }
+  .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; flex: none; } .icon-btn:hover { background: var(--surface); }
+  .panel { background: var(--surface); border-radius: 22px; padding: clamp(18px, 3vw, 26px); }
+  .field { width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--raised); color: var(--ink); font-size: 16px; }
+  .field::placeholder { color: var(--muted); opacity: 1; } .field:focus { outline: none; border-color: var(--brand-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+  .label { display: block; font-weight: 600; margin-bottom: 7px; font-size: 15px; }
+  .hint { color: var(--muted); font-size: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); font-weight: 600; font-size: 15px; white-space: nowrap; flex: none; transition: background .16s; }
+  .chip:hover { background: var(--raised); } .chip[aria-pressed="true"], .chip[aria-current="page"], .chip:has(:checked) { background: var(--ink); color: var(--bg); }
+  .chip:has(:focus-visible) { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .row-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 4px 20px; scroll-snap-type: x proximity; } .row-scroll::-webkit-scrollbar { display: none; }
+  .section { padding-block: clamp(56px, 8vw, 112px); }
+  .h1 { font-size: clamp(2.6rem, 7.4vw, 5.1rem); } .h2 { font-size: clamp(2rem, 4.6vw, 3.25rem); } .h3 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; } .tbl th { text-align: left; font-weight: 600; color: var(--muted); font-size: 14px; padding: 8px 12px 10px 0; white-space: nowrap; }
+  .tbl td { padding: 13px 14px 13px 0; border-top: 1px solid var(--line); vertical-align: middle; } .tbl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+dialog { margin: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 26px; width: min(560px, calc(100vw - 24px)); max-height: min(88dvh, 860px); padding: 0; }
+dialog::backdrop { background: rgb(5 5 9 / .72); }
+dialog[open] { animation: rise .24s cubic-bezier(.2, .9, .3, 1); }
+@media (max-width: 600px) { dialog { margin-bottom: 0; width: 100vw; max-width: 100vw; border-radius: 26px 26px 0 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes load { 50% { opacity: .45; } }
+@keyframes redact { from { transform: scaleX(0); } }
+.redact { display: inline-block; background: currentColor; border-radius: 4px; transform-origin: left; animation: redact .7s .5s cubic-bezier(.7, 0, .2, 1) backwards; }
+.skeleton { background: var(--surface); border-radius: 18px; animation: load 1.3s infinite; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

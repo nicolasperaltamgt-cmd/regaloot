@@ -1,0 +1,11 @@
+"use client";
+import { REASONS } from "@/domain/types";
+import { stepClaim } from "@/server/actions";
+import type { ClaimView } from "@/server/claims";
+import { Act, Photo } from "./ui";
+const SAY = { abierto: "En revisión", aprobado: "Aprobado, vuelve al comercio", resuelto: "Resuelto", rechazado: "No aprobado" };
+export function ClaimList({ list, manage }: { list: ClaimView[]; manage?: boolean }) {
+  return <ul className="grid gap-4">{list.map((k) => <li key={k.id} className="panel flex flex-wrap gap-5"><span className="relative size-20 shrink-0 overflow-hidden rounded-2xl"><Photo p={k.photo} alt="" sizes="160px" /></span><div className="flex-1 basis-60"><div className="flex flex-wrap items-center justify-between gap-2"><b className="text-lg">{REASONS[k.reason]}</b><span className={`tag ${k.status === "resuelto" ? "bg-ok-bg text-ok" : k.status === "rechazado" ? "bg-bad-bg text-bad" : "bg-warn-bg text-warn"}`}>{SAY[k.status]}</span></div><p className="text-muted">{k.product}, pedido {k.code}</p><p className="mt-2">{k.detail}</p><p className="mt-1 text-[15px] text-muted">Solución pedida: {k.want === "cambio" ? "cambio de producto" : "reembolso al comprador"}. {k.events.map((e) => `${SAY[e.s].split(",")[0]} ${e.day}`).join(" / ")}</p>
+    {k.photos.length > 0 && <div className="mt-3 flex gap-2">{k.photos.map((p) => <a key={p} href={p} target="_blank" className="relative size-20 overflow-hidden rounded-2xl"><Photo p={p} alt="Foto del reclamo" sizes="80px" /></a>)}</div>}
+    {manage && (k.status === "abierto" || k.status === "aprobado") && <div className="mt-4 flex flex-wrap gap-2.5">{k.status === "abierto" ? <><Act run={() => stepClaim({ id: k.id, to: "aprobado" })} ok="Reclamo aprobado.">Aprobar devolución</Act><Act className="btn btn-line btn-sm" run={() => stepClaim({ id: k.id, to: "rechazado" })} ok="Reclamo rechazado." confirm="El pedido vuelve a su estado anterior y el creador ve que no fue aprobado.">Rechazar</Act></> : <Act run={() => stepClaim({ id: k.id, to: "resuelto" })} ok={k.want === "cambio" ? "Listo. El reemplazo entra en preparación." : "Listo. Reembolso simulado."}>{k.want === "cambio" ? "Recibí el producto, enviar reemplazo" : "Recibí el producto, reembolsar"}</Act>}</div>}</div></li>)}</ul>;
+}

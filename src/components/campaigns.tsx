@@ -1,0 +1,27 @@
+"use client";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { ars, num } from "@/domain/finance";
+import { createCampaign, toggleCampaign } from "@/server/actions";
+import { Act, Avatar, Modal, Photo, useAct } from "./ui";
+type K = { id: string; name: string; status: string; pct: number; budget: number; spent: number; products: { name: string; photo: string }[]; creators: string[]; impressions: number; clicks: number; conversions: number; sales: number };
+type P = { id: string; name: string; photo: string; price: number }; type C = { handle: string; name: string; avatar: string; niche: string };
+export function Campaigns({ list, products, creators }: { list: K[]; products: P[]; creators: C[] }) {
+  const [open, set] = useState(false);
+  return <><button className="btn btn-main mb-6" onClick={() => set(true)}><Plus size={20} />Crear campaña</button><ul className="grid gap-5">{list.map((k) => <li key={k.id} className="panel"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="h3">{k.name}</h2><p className="mt-1 text-muted">Pagás {k.pct} % de cada regalo. {k.creators.join(", ")}.</p></div><span className={`tag ${k.status === "activa" ? "bg-ok-bg text-ok" : k.status === "pausada" ? "bg-warn-bg text-warn" : "bg-raised text-muted"}`}>{k.status[0].toUpperCase() + k.status.slice(1)}</span></div>
+    <div className="my-5 flex flex-wrap gap-x-6 gap-y-3">{k.products.map((p) => <span key={p.name} className="flex items-center gap-3"><span className="relative size-12 overflow-hidden rounded-xl"><Photo p={p.photo} alt="" sizes="100px" /></span>{p.name}</span>)}</div>
+    <dl className="grid grid-cols-2 gap-5 border-t pt-5 sm:grid-cols-4">{[["Impresiones", num(k.impressions)], ["Interacciones", num(k.clicks)], ["Regalos", num(k.conversions)], ["Ventas", ars(k.sales)]].map(([l, v]) => <div key={l}><dt className="text-[15px] text-muted">{l}</dt><dd className="font-display text-2xl font-bold">{v}</dd></div>)}</dl>
+    <div className="mt-5 flex flex-wrap items-center gap-4"><div className="flex-1 basis-60"><p className="mb-2 text-[15px]">Usaste {ars(k.spent)} de {ars(k.budget)}</p><div className="h-2.5 rounded-full bg-raised"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (k.spent / k.budget) * 100)}%` }} /></div></div>{k.status !== "finalizada" && <Act className="btn btn-line btn-sm" run={() => toggleCampaign({ id: k.id })} ok={k.status === "activa" ? "Campaña pausada." : "Campaña activa."}>{k.status === "activa" ? "Pausar" : "Reanudar"}</Act>}</div></li>)}</ul>
+    <Modal open={open} close={() => set(false)} title="Campaña nueva">{open && <Form products={products} creators={creators} close={() => set(false)} />}</Modal></>;
+}
+function Form({ products, creators, close }: { products: P[]; creators: C[]; close: () => void }) {
+  const [d, set] = useState({ name: "", budget: 500000, pct: 25, products: [] as string[], handles: [] as string[] }), [act, busy] = useAct(), flip = (k: "products" | "handles", v: string) => set({ ...d, [k]: d[k].includes(v) ? d[k].filter((x) => x !== v) : [...d[k], v] });
+  const picked = products.filter((p) => d.products.includes(p.id)), avg = picked.length ? picked.reduce((a, p) => a + (p.price * d.pct) / 100, 0) / picked.length : 0;
+  return <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); act(() => createCampaign(d), "Campaña creada. Ya aparece en las listas.", close); }}>
+    <div><label className="label" htmlFor="kn">Nombre</label><input id="kn" required minLength={3} maxLength={60} className="field" value={d.name} onChange={(e) => set({ ...d, name: e.target.value })} /></div>
+    <fieldset><legend className="label">Productos ({d.products.length})</legend><div className="grid max-h-60 grid-cols-3 gap-2.5 overflow-y-auto p-1 sm:grid-cols-4">{products.map((p) => <label key={p.id} className="rounded-2xl p-1.5 text-[13px] leading-tight has-checked:bg-raised has-checked:ring-2 has-checked:ring-brand-ink has-focus-visible:outline-3 has-focus-visible:outline-brand-ink"><input type="checkbox" className="sr-only" checked={d.products.includes(p.id)} onChange={() => flip("products", p.id)} /><span className="relative mb-1.5 block aspect-square overflow-hidden rounded-xl"><Photo p={p.photo} alt="" sizes="120px" /></span>{p.name}</label>)}</div></fieldset>
+    <fieldset><legend className="label">Creadores ({d.handles.length})</legend><div className="flex flex-wrap gap-2">{creators.map((c) => <label key={c.handle} className="chip !pl-1.5"><input type="checkbox" className="sr-only" checked={d.handles.includes(c.handle)} onChange={() => flip("handles", c.handle)} /><Avatar p={c.avatar} name={c.name} size={32} />{c.name}</label>)}</div></fieldset>
+    <div><label className="label" htmlFor="kp">Pagás {d.pct} % de cada regalo</label><input id="kp" type="range" min={5} max={50} step={5} value={d.pct} onChange={(e) => set({ ...d, pct: +e.target.value })} className="h-11 w-full accent-brand" /></div>
+    <div><label className="label" htmlFor="kb">Presupuesto máximo en pesos</label><input id="kb" type="number" inputMode="numeric" min={50000} required className="field" value={d.budget || ""} onChange={(e) => set({ ...d, budget: Math.round(+e.target.value) })} />{avg > 0 && <p className="hint mt-1.5">Alcanza para unos {num(Math.floor(d.budget / avg))} regalos.</p>}</div>
+    <button className="btn btn-main" disabled={busy}>Crear campaña</button></form>;
+}

@@ -1,0 +1,82 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { logout } from "@/server/actions";
+import { Logo } from "./logo";
+
+export function ThemeBtn() {
+  return <button className="icon-btn" aria-label="Cambiar entre modo claro y oscuro" onClick={() => {
+    const el = document.documentElement, t = el.dataset.theme === "light" ? "dark" : "light";
+    el.dataset.theme = t; document.cookie = `tema=${t};path=/;max-age=31536000;samesite=lax`;
+  }}><Sun className="hidden [[data-theme=dark]_&]:block" size={21} /><Moon className="hidden [[data-theme=light]_&]:block" size={21} /></button>;
+}
+const realLinks = [["/pedir", "Pedir un regalo"], ["/explorar", "Streamers"], ["/marcas", "Marcas y comercios"], ["/ayuda", "Ayuda"]];
+const demoLinks = [["/explorar", "Streamers de Kick"], ["/#como-funciona", "Cómo funciona"], ["/marcas", "Marcas y comercios"], ["/ayuda", "Ayuda"]];
+export type Who = { name: string; home: string } | null;
+
+export function Header({ who, real }: { who: Who; real?: boolean }) {
+  const links = real ? realLinks : demoLinks;
+  const [open, set] = useState(false), path = usePathname();
+  useEffect(() => set(false), [path]);
+  return (
+    <header className="sticky top-0 z-50 bg-bg/92 backdrop-blur-md">
+      <div className="wrap flex h-[72px] items-center gap-2">
+        <Link href="/" aria-label="Regaloot Beta, inicio" className="mr-auto"><Logo /></Link>
+        <nav aria-label="Principal" className="hidden items-center xl:flex">{links.map(([h, t]) => <Link key={h} href={h} className="rounded-xl px-4 py-2.5 font-medium hover:bg-surface aria-[current=page]:text-brand-ink" aria-current={path === h ? "page" : undefined}>{t}</Link>)}</nav>
+        <ThemeBtn />
+        {who ? <Link href={who.home} className="btn btn-ink btn-sm hidden whitespace-nowrap sm:inline-flex">Mi panel</Link> : <><Link href="/ingresar" className="btn btn-sm hidden hover:bg-surface sm:inline-flex">Ingresar</Link><Link href="/crear" className="btn btn-main btn-sm hidden whitespace-nowrap sm:inline-flex">Creá tu Regaloot</Link></>}
+        <button className="icon-btn xl:hidden" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => set(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
+      {open && <nav aria-label="Menú" className="wrap grid gap-1 pb-6 xl:hidden">{links.map(([h, t]) => <Link key={h} href={h} onClick={() => set(false)} className="rounded-xl py-3 font-display text-2xl font-bold">{t}</Link>)}{who && <Link href={who.home} onClick={() => set(false)} className="btn btn-main mt-3">Mi panel</Link>}{!who && <div className="mt-3 grid gap-3"><Link href="/crear" className="btn btn-main">Creá tu Regaloot</Link><Link href="/ingresar" className="btn btn-line">Ingresar</Link></div>}</nav>}
+    </header>
+  );
+}
+
+export function Footer({ real }: { real?: boolean }) {
+  const cols: [string, [string, string][]][] = real ? [
+    ["Fans", [["/pedir", "Pedile a tu streamer"], ["/explorar", "Streamers"]]],
+    ["Streamers y marcas", [["/crear", "Creá tu Regaloot"], ["/marcas", "Sumá tu marca"]]],
+    ["Soporte", [["/ayuda", "Centro de ayuda"], ["/legales", "Términos y privacidad"]]],
+  ] : [
+    ["Creadores", [["/crear", "Creá tu Regaloot"], ["/explorar", "Streamers de Kick"], ["/#privacidad", "Privacidad"]]],
+    ["Marcas", [["/marcas", "Sumá tu marca"], ["/marcas#contacto", "Socios fundadores"], ["/presentacion", "Ver presentación"]]],
+    ["Soporte", [["/ayuda", "Centro de ayuda"], ["/ayuda#devoluciones", "Devoluciones"], ["/legales", "Términos y privacidad"]]],
+  ];
+  return (
+    <footer className="border-t">
+      <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div><Logo /><p className="mt-4 max-w-xs text-muted">Compartí tu contenido, no tu dirección.</p><p className="text-muted" lang="en">Real gifts. Private address.</p></div>
+        {cols.map(([t, l]) => <nav key={t} aria-label={t}><p className="mb-2 font-semibold">{t}</p>{l.map(([h, x]) => <Link key={h} href={h} className="block py-2 text-muted hover:text-ink">{x}</Link>)}</nav>)}
+      </div>
+      <div className="wrap border-t py-6 text-sm text-muted">{real ? "Versión Beta. Las compras todavía no están abiertas." : "Demostración de producto. Creadores, comercios, marcas y métricas son ficticios; los pagos y envíos son simulados."} Regaloot es independiente y no está afiliado a Kick. Fotos: <a className="underline" href="https://unsplash.com" rel="noreferrer" target="_blank">Unsplash</a>.</div>
+    </footer>
+  );
+}
+
+export type Tab = { href: string; label: string; icon: React.ReactNode; dot?: boolean };
+/** Marco de los paneles: barra lateral en escritorio, barra inferior o pestañas en el teléfono. */
+export function Shell({ who, sub, tabs, children, bottom }: { who: string; sub: string; tabs: Tab[]; children: React.ReactNode; bottom?: boolean }) {
+  const path = usePathname(), router = useRouter();
+  const on = (h: string) => path === h || (h.split("/").length > 2 && path.startsWith(h + "/"));
+  const out = async () => { await logout(); router.push("/"); router.refresh(); };
+  return (
+    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[280px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r p-5 lg:flex">
+        <Link href="/" className="py-1 pl-1"><Logo /></Link>
+        <nav aria-label="Panel" className="mt-8 grid gap-1">{tabs.map((t) => <Link key={t.href} href={t.href} aria-current={on(t.href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-muted transition hover:bg-surface hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:text-ink">{t.icon}{t.label}{t.dot && <span className="ml-auto size-2.5 rounded-full bg-brand" aria-label="Hay novedades" />}</Link>)}</nav>
+        <div className="mt-auto pt-8"><p className="px-3 font-semibold">{who}</p><p className="px-3 text-sm text-muted">{sub}</p><div className="mt-3 flex"><ThemeBtn /><button className="icon-btn" aria-label="Cerrar sesión" onClick={out}><LogOut size={20} /></button></div></div>
+      </aside>
+      <div>
+        <header className="sticky top-0 z-40 bg-bg/94 backdrop-blur-md lg:hidden">
+          <div className="wrap flex h-16 items-center"><Link href="/" aria-label="Regaloot Beta, inicio" className="mr-auto"><Logo /></Link><ThemeBtn /><button className="icon-btn" aria-label="Cerrar sesión" onClick={out}><LogOut size={20} /></button></div>
+          {!bottom && <nav aria-label="Panel" className="row-scroll mx-0 pb-3">{tabs.map((t) => <Link key={t.href} href={t.href} className="chip" aria-current={on(t.href) ? "page" : undefined}>{t.icon}{t.label}</Link>)}</nav>}
+        </header>
+        <main id="contenido" className="mx-auto w-full max-w-[1120px] px-5 pb-32 pt-6 lg:px-10 lg:pb-16 lg:pt-10">{children}</main>
+      </div>
+      {bottom && <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden">{(tabs.length <= 4 ? tabs : tabs.slice(0, 4).concat({ href: "/panel/mas", label: "Más", icon: <Menu size={21} />, dot: tabs.slice(4).some((t) => t.dot) })).map((t) => <Link key={t.href} href={t.href} aria-current={on(t.href) || (t.href === "/panel/mas" && tabs.slice(4).some((x) => on(x.href))) ? "page" : undefined} className="relative grid min-h-16 place-items-center content-center gap-1 text-[13px] font-medium text-muted aria-[current=page]:text-brand-ink">{t.icon}{t.label}{t.dot && <span className="absolute right-[28%] top-2.5 size-2 rounded-full bg-brand" />}</Link>)}</nav>}
+    </div>
+  );
+}
+export const Title = ({ children, sub, side }: { children: React.ReactNode; sub?: React.ReactNode; side?: React.ReactNode }) => <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[clamp(1.9rem,4vw,2.7rem)]">{children}</h1>{sub && <p className="mt-2 max-w-2xl text-muted">{sub}</p>}</div>{side}</div>;
