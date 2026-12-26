@@ -15,7 +15,7 @@ test("no se puede vender sin verificar, sin sucursal, sin precio o con el precio
 });
 test("un precio con pérdida necesita autorización", () => { const db = base(); assert.throws(() => G.setPrice(db, c(), { id: "a1", cost: 10000, price: 10000, loss: false }, "eq"), /perdés/); G.setPrice(db, c(), { id: "a1", cost: 10000, price: 10000, loss: true }, "eq"); assert.match(db.audit[0].action, /pérdida/); });
 test("la reserva dura 30 minutos", () => { const db = base(); go(db); assert.throws(() => go(db, T + 60_000), /Otra persona/); go(db, T + G.RESERVE + 1); });
-test("pago correcto una sola vez, aunque llegue repetido", () => { const db = base(), g = go(db); for (let i = 0; i < 3; i++) assert.deepEqual(G.applyPay(db, c(), pay(g.id)), {}); assert.equal(g.state, "pagado"); assert.equal(db.notices.length, 1); assert.equal(G.board(db, "pepe", T, true)[0].given, true); assert.throws(() => answer(db, "pepe", "a1", "no")); });
+test("pago correcto una sola vez, aunque llegue repetido", () => { const db = base(), g = go(db); for (let i = 0; i < 3; i++) assert.deepEqual(G.applyPay(db, c(), pay(g.id)), {}); assert.equal(g.state, "pagado"); assert.equal(db.notices.length, 1); assert.equal(G.board(db, "pepe", T, "test")[0].given, true); assert.throws(() => answer(db, "pepe", "a1", "no")); });
 test("monto menor, otra moneda, pago doble y pago tarde se devuelven", () => {
   let db = base(), g = go(db); assert.deepEqual(G.applyPay(db, c(), pay(g.id, "1", { amount: 9999 })), { refund: "1" }); assert.equal(g.state, "pendiente"); assert.deepEqual(G.applyPay(db, c(), pay(g.id, "2", { currency: "USD" })), { refund: "2" });
   G.applyPay(db, c(), pay(g.id, "3")); assert.deepEqual(G.applyPay(db, c(), pay(g.id, "4")), { refund: "4" }); assert.equal(g.state, "pagado");

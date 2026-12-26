@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Browser, type Page } from "@playwright/test";
 // Cada prueba falla si la página tira un error en consola.
-const test = base.extend<{ limpio: void }>({ limpio: [async ({ page }, use) => { const e: string[] = []; page.on("pageerror", (x) => e.push(String(x))); page.on("console", (m) => { if (m.type() === "error" && !/status of (404|403)|ERR_INTERNET_DISCONNECTED|net::ERR_FAILED/.test(m.text())) e.push(m.text()); }); await use(); expect(e).toEqual([]); }, { auto: true }] });
+const test = base.extend<{ limpio: void }>({ limpio: [async ({ page }, use) => { const e: string[] = []; page.on("pageerror", (x) => e.push(String(x))); page.on("console", (m) => { if (m.type() === "error" && !/status of (404|403)|ERR_INTERNET_DISCONNECTED|net::ERR_FAILED|ERR_TUNNEL_CONNECTION_FAILED/.test(m.text())) e.push(m.text()); }); await use(); expect(e).toEqual([]); }, { auto: true }] });
 const enter = async (p: Page, rol: RegExp) => { await p.goto("/ingresar"); await p.locator(".panel").getByRole("button", { name: rol }).click(); await p.waitForURL((u) => u.pathname !== "/ingresar"); };
 const as = async (b: Browser, rol: RegExp) => { const p = await (await b.newContext({ baseURL: "http://localhost:3211", locale: "es-AR" })).newPage(); await enter(p, rol); return p; };
 const buy = async (p: Page, product: string, who = "Fan de prueba") => { await p.goto(`/lunavera/regalar/${product}`); await p.getByLabel(/^Mensaje para/).fill("Gracias por los directos"); await p.getByLabel("Tu nombre o apodo").fill(who); await p.getByLabel("Tu email").fill("fan@demo.example"); await p.getByRole("button", { name: /^Regalar por/ }).click(); await p.waitForURL(/\/pedido\//); return p.url().split("?")[0]; };

@@ -4,7 +4,7 @@ export type User = { id: string; email: string; name: string; role: Role; ref: s
 export const SOCIALS = ["kick", "twitch", "youtube", "instagram", "tiktok"] as const;
 export type Social = (typeof SOCIALS)[number];
 
-export const CATS = ["Tecnología", "Gaming", "Fútbol", "Deportes", "Indumentaria", "Audio", "Accesorios", "Setup", "Alimentos", "Lifestyle", "Decoración"] as const;
+export const CATS = ["Tecnología", "Gaming", "Fútbol", "Deportes", "Indumentaria", "Audio", "Accesorios", "Setup", "Alimentos", "Lifestyle", "Decoración", "Periféricos", "Streaming", "Otros"] as const;
 export type Cat = (typeof CATS)[number];
 export const NICHES = ["Gaming", "Fútbol", "Entretenimiento", "Música", "Lifestyle"] as const;
 
@@ -19,12 +19,18 @@ export type Creator = {
   /** Código a la espera de verificar el canal. Si no está, el canal ya fue verificado. */
   proof?: string; /** PRIVADO: sucursal de correo y quién retira. Nunca un domicilio. */ pickup?: { who: string; branch: string };
 };
-export type Ask = { id: string; handle: string; item: string; fans: string[]; own: boolean; status: "nuevo" | "quiere" | "no"; hidden: boolean; at: number; /** Precio para el fan y costo interno, en pesos. */ price?: number; cost?: number; pricedAt?: number };
+export type Ask = { id: string; handle: string; item: string; fans: string[]; own: boolean; status: "nuevo" | "quiere" | "no"; hidden: boolean; at: number; /** Producto del catálogo de un comercio. */ productId?: string; /** Precio para el fan y costo interno, en pesos. */ price?: number; cost?: number; pricedAt?: number };
 export type Wish = { id: string; handle: string; productId: string; max: number; got: number; featured: boolean; note: string };
-export type Merchant = { id: string; name: string; about: string; commission: number };
+export type Merchant = {
+  id: string; name: string; about: string; commission: number;
+  /** Comercios de la versión real. Datos fiscales y de contacto: PRIVADOS. */
+  status?: "pendiente" | "aprobado" | "rechazado" | "suspendido"; at?: number; legalName?: string; cuit?: string; taxStatus?: "monotributo" | "responsable_inscripto" | "exento"; phone?: string; shipping?: string; returns?: string;
+  /** PRIVADO: cuenta de Mercado Pago vinculada por OAuth. Las claves van cifradas. */
+  mp?: { userId: string; access: string; refresh: string; expires: number; test: boolean };
+};
 export type Product = {
   id: string; name: string; cat: Cat; price: number; desc: string; photo: string; variants: string[]; stock: number;
-  merchantId: string; active: boolean;
+  merchantId: string; active: boolean; shipCost?: number;
 };
 
 export const FLOW = ["iniciado", "pagado", "preparando", "en_camino", "disponible", "retirado"] as const;
@@ -67,13 +73,13 @@ export type Finance = {
 export type DB = {
   v: number; seededAt: number; users: User[]; creators: Creator[]; wishes: Wish[]; merchants: Merchant[]; products: Product[];
   orders: Order[]; claims: Claim[]; points: Point[]; campaigns: Campaign[]; leads: Lead[]; reports: Report[]; notices: Notice[];
-  alerts: AlertEvt[]; audit: Audit[]; media: Media[]; asks: Ask[]; gifts: Gift[]; finance: Finance;
+  alerts: AlertEvt[]; audit: Audit[]; media: Media[]; asks: Ask[]; gifts: Gift[]; finance: Finance; checks: import("./launch").Check[];
 };
 export type GiftState = "pendiente" | "pagado" | "comprado" | "enviado" | "recibido" | "devolviendo" | "reembolsado";
 /** Regalo pagado de la versión real. */
 export type Gift = {
   id: string; token: string; code: string; askId: string; handle: string; item: string; price: number; name: string; message: string; state: GiftState; at: number; events: { s: GiftState; at: number }[];
   /** PRIVADO: costo, pago y seguimiento del correo. */
-  cost: number; payId?: string; badPay?: string; test?: boolean; track?: string; asked?: number; thanks?: string;
+  cost: number; productId?: string; merchantId?: string; /** Comisión de Regaloot. */ fee?: number; seller?: string; revoked?: string; late?: boolean; payId?: string; badPay?: string; test?: boolean; track?: string; asked?: number; thanks?: string;
 };
 export class AppError extends Error {}

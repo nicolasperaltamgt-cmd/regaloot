@@ -14,7 +14,7 @@ import { fresh, listed } from "@/domain/asks";
 import { num } from "@/domain/finance";
 import { day, publicCreator } from "@/domain/views";
 import { creatorData } from "@/server/creator";
-import { payOn } from "@/server/pay";
+import { payMode } from "@/server/pay";
 import { store } from "@/server/store";
 import { realFaqs } from "./faqs";
 
@@ -36,22 +36,24 @@ export async function RealPanel() {
     <div className="mt-5 grid gap-5 lg:grid-cols-2"><section className="panel"><h2 className="h3">Lo más pedido</h2>{all.some((a) => a.fans.length) ? <ol className="mt-3 divide-y">{[...all].filter((a) => a.fans.length).sort((a, b) => b.fans.length - a.fans.length).slice(0, 5).map((a) => <li key={a.id} className="flex justify-between gap-4 py-3"><span className="break-words">{a.item}</span><b>{a.fans.length}</b></li>)}</ol> : <p className="mt-3 text-muted">Todavía no hay pedidos. Compartí tu enlace en el directo.</p>}</section><Notices list={notices.map((n) => ({ ...n, day: day(n.at) }))} /></div></>;
 }
 
-export function RealHelp() {
+export async function RealHelp() {
+  const payOn = (await payMode()) !== "off";
   return <div className="wrap pb-24 pt-10"><h1 className="h1">¿En qué te ayudamos?</h1><section id="preguntas" className="pt-10"><Faq list={realFaqs(payOn)} /></section>
     {payOn && <section id="devoluciones" className="scroll-mt-20 pt-16"><h2 className="h2">Botón de arrepentimiento</h2><p className="mt-4 max-w-2xl text-lg text-muted">Abrí el enlace de seguimiento que guardaste al pagar y tocá «Me arrepentí» o «Pedir la devolución». Si lo perdiste, <Link href="/marcas#contacto" className="text-brand-ink underline">escribinos</Link> con el código del regalo o el número de operación de Mercado Pago.</p></section>}
     <section id="instalar" className="pt-16"><h2 className="h2">Instalar Regaloot</h2><div className="mt-7 grid gap-8 text-lg md:grid-cols-2"><div><h3 className="h3">En iPhone</h3><p className="mt-2 text-muted">Abrí el sitio en Safari, tocá Compartir y elegí «Agregar a inicio».</p></div><div><h3 className="h3">En Android</h3><p className="mt-2 text-muted">Abrí el sitio en Chrome, tocá el menú de tres puntos y elegí «Instalar app».</p></div></div></section>
     <p className="mt-16 text-muted">¿Necesitás otra cosa? <Link href="/marcas#contacto" className="text-brand-ink underline">Escribinos desde acá</Link>.</p></div>;
 }
 
-const S = (): [string, string[]][] => [
-  payOn ? ["Compras y devoluciones", ["El fan paga el precio final por Mercado Pago. Regaloot compra el producto y lo manda a la sucursal que eligió el streamer.", "Podés arrepentirte desde el enlace de seguimiento. Antes de que compremos el producto, se devuelve el total en el momento. Después, el equipo revisa el pedido y te responde ahí mismo. Esto no limita los derechos que te da la ley de defensa del consumidor.", "Si no conseguimos el producto o el envío falla, devolvemos el total."]] : ["Qué se puede hacer hoy", ["Los fans proponen productos y los streamers arman su lista. No hay compras, cobros ni envíos."]],
+const S = (payOn: boolean): [string, string[]][] => [
+  payOn ? ["Compras y devoluciones", ["El fan paga el precio final por Mercado Pago. Lo vende y lo envía el comercio indicado antes de pagar, a la sucursal que eligió el streamer.", "Podés arrepentirte desde el enlace de seguimiento. Antes de que se prepare el producto, se devuelve el total en el momento. Después, el equipo revisa el pedido y te responde ahí mismo. Esto no limita los derechos que te da la ley de defensa del consumidor.", "Si el producto no está disponible o el envío falla, se devuelve el total.", "También podés usar el botón de arrepentimiento al pie de la página."]] : ["Qué se puede hacer hoy", ["Los fans proponen productos y los streamers arman su lista. No hay compras, cobros ni envíos."]],
   ["Qué datos guardamos", ["De quien pide: el usuario del streamer, el producto y un número al azar en una cookie, para no contar dos veces el mismo pedido. No pedimos nombre ni email.", "Del streamer: email, contraseña cifrada, perfil público, redes, fotos y lista.", "De quien escribe desde el formulario de marcas: los datos que completa.", "De quien paga: el nombre o apodo y el mensaje que escribe, y el número de pago de Mercado Pago. El resto de sus datos los trata Mercado Pago.", "Del streamer que recibe regalos: la sucursal de correo y el nombre de quien retira.", "No pedimos domicilio ni guardamos datos de tarjeta."]],
-  ["Quién los ve", ["El perfil, las redes y la lista del streamer son públicos. El email y la sucursal solo los ve el equipo de Regaloot, y cada consulta de la sucursal queda registrada. Para mandar el paquete, el correo recibe la sucursal y el nombre de quien retira. No vendemos datos."]],
+  ["Quién los ve", ["El perfil, las redes y la lista del streamer son públicos. El email y la sucursal los ve el equipo de Regaloot; el comercio que vendió el regalo ve la sucursal y quién retira para enviarlo, y cada consulta de la sucursal queda registrada. Para mandar el paquete, el correo recibe la sucursal y el nombre de quien retira. No vendemos datos."]],
   ["Cuentas", ["Para crear una cuenta hay que ser mayor de 18 años y dueño del canal. Podés borrarla desde «Perfil». Se borran tus datos; de los regalos pagados queda el registro del cobro, sin tu nombre."]],
   ["Conducta", ["No se aceptan insultos, enlaces ni datos de contacto en los pedidos. Podemos ocultar pedidos y suspender perfiles falsos.", "Regaloot no organiza encuentros entre fans y streamers."]],
+  ["Comercios", ["Quien vende es el comercio: fija precio, stock, envío y condiciones de devolución, factura la venta y responde por el producto.", "Regaloot cobra la comisión acordada dentro del mismo pago de Mercado Pago. No hay costo fijo ni exclusividad.", "Los datos de entrega se usan solo para ese envío.", "Borrador pendiente de revisión legal."]],
   ["Cookies", ["Usamos una para tu sesión, otra para el modo claro u oscuro y otra para los pedidos. Ninguna es publicitaria."]],
 ];
-export function RealLegal() { return <article className="wrap max-w-[820px] pb-24 pt-10"><h1 className="h1">Términos y privacidad</h1><p className="mt-5 text-lg text-muted">Versión Beta. Regaloot es independiente y no está afiliado a Kick.</p>{S().map(([t, p]) => <section key={t} className="mt-11"><h2 className="h3">{t}</h2>{p.map((x) => <p key={x} className="mt-3 text-lg text-muted">{x}</p>)}</section>)}</article>; }
+export async function RealLegal() { const payOn = (await payMode()) !== "off"; return <article className="wrap max-w-[820px] pb-24 pt-10"><h1 className="h1">Términos y privacidad</h1><p className="mt-5 text-lg text-muted">Versión Beta. Regaloot es independiente y no está afiliado a Kick.</p>{S(payOn).map(([t, p]) => <section key={t} id={t === "Comercios" ? "comercios" : undefined} className="mt-11 scroll-mt-20"><h2 className="h3">{t}</h2>{p.map((x) => <p key={x} className="mt-3 text-lg text-muted">{x}</p>)}</section>)}</article>; }
 
 export async function RealAdmin() {
   const db = (await store.read()), n: [string, number, string][] = [["Contraseñas para restablecer", db.users.filter((x) => x.resetAsk).length, "usuarios"], ["Regalos para comprar o devolver", db.gifts.filter((g) => ["pagado", "devolviendo"].includes(g.state) || (!!g.asked && g.state !== "reembolsado")).length, "regalos"], ["Canales para verificar", db.creators.filter((c) => c.proof && !c.suspended).length, "usuarios"], ["Reportes de perfiles", db.reports.filter((r) => r.status === "abierto").length, "moderacion"], ["Solicitudes nuevas", db.leads.filter((l) => l.status === "nueva").length, "solicitudes"]];

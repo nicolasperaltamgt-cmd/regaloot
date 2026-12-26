@@ -12,7 +12,8 @@ import { split } from "@/domain/finance";
 import { moderate } from "@/domain/moderation";
 import { check, closeSession, demoMode, hash, home, ip, limited, me, openSession, mark } from "./auth";
 import { giveBack, syncOpen } from "./gifts";
-import { createCheckout, payOn, siteUrl } from "./pay";
+import { createCheckout, payMode, siteUrl } from "./pay";
+import * as P from "@/domain/partners";
 import { store } from "./store";
 
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
@@ -39,7 +40,7 @@ const ownMedia = (db: DB, src: string, u: string) => { if (src.startsWith("/api/
 
 /* ——— Sesión ——— */
 export async function login(input: unknown): Promise<Result<string>> {
-  if (await limited(`login:${await ip()}`, 10)) return { ok: false, error: "Demasiados intentos. Esperá un minuto." };
+  if (await limited(`login:${await ip()}`, 10) || await limited(`login-de:${String((input as { email?: unknown })?.email ?? "").toLowerCase().slice(0, 120)}`, 20, 15 * 60_000)) return { ok: false, error: "Demasiados intentos. Esperá un minuto." };
   const p = s.login.safeParse(input);
   // Versión real: la cuenta de administración se crea la primera vez que entra con los datos de la configuración.
   const boss = process.env.ADMIN_EMAIL?.toLowerCase(), key = process.env.ADMIN_PASSWORD;
@@ -141,11 +142,11 @@ export async function deleteAccount(input: unknown): Promise<Result> {
 }
 
 /* ——— Contraseña olvidada ——— */
-export async function askReset(input: unknown) { return run("askReset", s.resetAsk, input, null, (db, c, d) => { const u = db.users.find((x) => x.role === "creador" && !x.blocked && x.email === d.email.toLowerCase()); if (u) u.resetAsk = c.now; }, 4); }
+export async function askReset(input: unknown) { return run("askReset", s.resetAsk, input, null, (db, c, d) => { const u = db.users.find((x) => ["creador", "comercio"].includes(x.role) && !x.blocked && x.email === d.email.toLowerCase()); if (u) u.resetAsk = c.now; }, 4); }
 /** El equipo genera el enlace y lo manda al email de la cuenta. */
 export async function makeReset(input: unknown) {
   return run("makeReset", s.id, input, ["admin"], (db, c, d, a) => {
-    const u = db.users.find((x) => x.id === d.id && x.role === "creador"); if (!u) throw new AppError("No encontramos esa cuenta.");
+    const u = db.users.find((x) => x.id === d.id && ["creador", "comercio"].includes(x.role)); if (!u) throw new AppError("No encontramos esa cuenta.");
     const t = randomBytes(32).toString("base64url"); u.reset = { hash: mark(t), until: c.now + 864e5 }; delete u.resetAsk;
     E.log(db, c, a.name, "Generó un enlace de contraseña", u.ref); return `${siteUrl()}/clave/${t}`;
   }, 20);
@@ -161,8 +162,9 @@ export async function newPassword(input: unknown) {
 /* ——— Regalos pagados ——— */
 /** Reserva el producto y devuelve la dirección de Mercado Pago. La tarjeta nunca pasa por Regaloot. */
 export async function payGift(input: unknown): Promise<Result<string>> {
-  if (!payOn) return { ok: false, error: "Los pagos todavía no están abiertos. No se cobró nada." };
-  const r = await run("payGift", s.gift, input, null, (db, c, d) => G.start(db, c, d, randomBytes(24).toString("base64url")), 6);
+  const mode = await payMode();
+  if (mode === "off") return { ok: false, error: "Los pagos todavía no están abiertos. No se cobró nada." };
+  const r = await run("payGift", s.gift, input, null, (db, c, d) => G.start(db, c, d, randomBytes(24).toString("base64url"), mode), 6);
   if (!r.ok) return r;
   try { return { ok: true, data: await createCheckout(r.data) }; } catch (e) {
     console.error("crear cobro", (e as Error).message);
@@ -171,23 +173,23 @@ export async function payGift(input: unknown): Promise<Result<string>> {
   }
 }
 /** Pide el reintegro. Si Mercado Pago falla, queda «Devolviendo el dinero» y se reintenta desde el panel. */
-async function moneyBack(payId?: string): Promise<Result<string>> {
-  try { if (payId) await giveBack(payId); revalidatePath("/", "layout"); return { ok: true, data: "" }; } catch (e) { console.error("devolver", (e as Error).message); return { ok: false, error: "Mercado Pago no respondió. La devolución quedó anotada y la vamos a reintentar." }; }
+async function moneyBack(payId?: string, merchantId?: string): Promise<Result<string>> {
+  try { if (payId) await giveBack(payId, merchantId); revalidatePath("/", "layout"); return { ok: true, data: "" }; } catch (e) { console.error("devolver", (e as Error).message); return { ok: false, error: "Mercado Pago no respondió. La devolución quedó anotada y la vamos a reintentar." }; }
 }
 export async function cancelGift(input: unknown): Promise<Result<string>> {
-  const r = await run("cancelGift", s.cancel, input, null, (db, c, d) => { const g = G.regret(db, c, d.token); return { state: g.state, payId: g.payId }; }, 10);
+  const r = await run("cancelGift", s.cancel, input, null, (db, c, d) => { const g = G.regret(db, c, d.token); return { state: g.state, payId: g.payId, m: g.merchantId }; }, 10);
   if (!r.ok) return r;
-  return r.data.state === "devolviendo" ? moneyBack(r.data.payId) : { ok: true, data: "" };
+  return r.data.state === "devolviendo" ? moneyBack(r.data.payId, r.data.m) : { ok: true, data: "" };
 }
 export async function setGiftPrice(input: unknown) { return run("giftPrice", s.giftPrice, input, ["admin"], (db, c, d, u) => G.setPrice(db, c, d, u.name), 90); }
 export async function stepGift(input: unknown) { return run("giftStep", s.giftStep, input, ["admin"], (db, c, d, u) => G.step(db, c, d.id, d.to, d.track, u.name), 90); }
 export async function refundGift(input: unknown): Promise<Result<string>> {
-  const r = await run("refundGift", s.id, input, ["admin"], (db, c, d, u) => G.mustRefund(db, c, d.id, u.name).payId, 30);
-  return r.ok ? moneyBack(r.data) : r;
+  const r = await run("refundGift", s.id, input, ["admin"], (db, c, d, u) => { const g = G.mustRefund(db, c, d.id, u.name); return { payId: g.payId, m: g.merchantId }; }, 30);
+  return r.ok ? moneyBack(r.data.payId, r.data.m) : r;
 }
 export async function checkPays(): Promise<Result<number>> {
   const u = await me();
-  if (u?.role !== "admin" || !payOn || await limited("checkPays", 6)) return { ok: false, error: "No se puede revisar ahora." };
+  if (u?.role !== "admin" || !(process.env.MP_ACCESS_TOKEN || process.env.MP_CLIENT_ID) || await limited("checkPays", 6)) return { ok: false, error: "No se puede revisar ahora." };
   try { const n = await syncOpen(); revalidatePath("/", "layout"); return { ok: true, data: n }; } catch (e) { console.error("revisar", (e as Error).message); return { ok: false, error: "Mercado Pago no respondió. Probá en un rato." }; }
 }
 export async function savePickup(input: unknown) { return run("setPickup", s.pickup, input, ["creador"], (db, c, d, u) => { E.getCreator(db, u.ref).pickup = { who: d.who, branch: d.branch }; E.log(db, c, u.ref, "Cambió su sucursal de retiro", "Dato reservado"); }, 10); }
@@ -316,6 +318,64 @@ export async function resetDemo(): Promise<Result<null>> {
   if (!demoMode || u?.role !== "admin") return { ok: false, error: "No tenés permiso para hacer esto." };
   await store.reset(); revalidatePath("/", "layout");
   return { ok: true, data: null };
+}
+
+/* ——— Comercios asociados y lanzamiento (versión real) ——— */
+export async function applyPartner(input: unknown): Promise<Result<string>> {
+  if (demoMode) return { ok: false, error: "El alta de comercios está en la versión real." };
+  const r = await run("partner", s.partner, input, null, (db, c, d) => {
+    const email = d.email.toLowerCase();
+    if (email === process.env.ADMIN_EMAIL?.toLowerCase() || db.users.some((x) => x.email === email)) throw new AppError("Ya hay una cuenta con ese email.");
+    const { email: _, password, terms: __, ...data } = d, m = P.apply(db, c, data), id = c.id();
+    db.users.push({ id, email, name: m.name, role: "comercio", ref: m.id, pass: hash(password) });
+    return id;
+  }, 3);
+  if (!r.ok) return r;
+  await openSession(r.data);
+  return { ok: true, data: "/comercio" };
+}
+export async function reviewPartner(input: unknown) { return run("reviewPartner", s.reviewPartner, input, ["admin"], (db, c, d, u) => P.review(db, c, d.id, d.status, d.commission, u.name), 60); }
+export async function launchCheck(input: unknown) {
+  return run("launchCheck", s.launchCheck, input, ["admin"], (db, c, d, u) => {
+    db.checks = db.checks.filter((x) => x.id !== d.id);
+    if (d.done) db.checks.push({ id: d.id, by: u.name, at: c.now, note: d.note });
+    else db.checks = db.checks.filter((x) => x.id !== "aprobacion"); // Sin un requisito, la aprobación deja de valer.
+    E.log(db, c, u.name, `${d.done ? "Confirmó" : "Retiró"} requisito de lanzamiento: ${d.id}`, d.note);
+  }, 30);
+}
+/** Un comercio solo mueve sus propios pedidos. */
+export async function shipGift(input: unknown) {
+  return run("shipGift", s.shipGift, input, ["comercio"], (db, c, d, u) => {
+    if (!db.gifts.some((g) => g.id === d.id && g.merchantId === u.ref)) throw new AppError("Ese pedido no es de tu comercio.");
+    G.step(db, c, d.id, d.to, d.track, u.name);
+  }, 90);
+}
+/** Datos para la etiqueta: solo del pedido propio, pagado y sin despachar, y queda registrado. */
+export async function deliveryData(input: unknown) {
+  return run("delivery", s.id, input, ["comercio"], (db, c, d, u) => {
+    const g = db.gifts.find((x) => x.id === d.id && x.merchantId === u.ref && ["pagado", "comprado"].includes(x.state));
+    const k = g && db.creators.find((x) => x.handle === g.handle);
+    if (!g || !k?.pickup) throw new AppError("Ese pedido no tiene datos de entrega disponibles.");
+    E.log(db, c, u.name, `Consultó datos de entrega del pedido ${g.code}`, g.handle);
+    return `${k.pickup.branch}. Retira: ${k.pickup.who}`;
+  }, 20);
+}
+/** El streamer suma a su lista un producto del catálogo. */
+export async function addProduct(input: unknown) {
+  return run("addProduct", s.id, input, ["creador"], (db, c, d, u) => {
+    const p = db.products.find((x) => x.id === d.id);
+    if (!p || !P.sellable(db, p)) throw new AppError("Ese producto no está disponible.");
+    const mine = db.asks.find((a) => a.handle === u.ref && (a.productId === p.id || A.norm(a.item) === A.norm(p.name)));
+    if (mine) { if (G.given(db, mine.id)) throw new AppError("Ya te lo regalaron."); mine.status = "quiere"; mine.productId = p.id; return; }
+    if (db.asks.filter((a) => a.handle === u.ref && a.status === "quiere").length >= 60) throw new AppError("Tu lista llegó al máximo de 60 productos.");
+    db.asks.unshift({ id: c.id(), handle: u.ref, item: p.name, fans: [], own: true, status: "quiere", hidden: false, at: c.now, productId: p.id });
+  }, 60);
+}
+export async function revokeGift(input: unknown): Promise<Result<string>> {
+  const r = await run("revoke", s.revoke, input, null, (db, c, d) => { const code = G.revoke(db, c, d.code, d.operation), g = db.gifts.find((x) => x.code === d.code && x.payId === d.operation)!; return { code, state: g.state, payId: g.payId, m: g.merchantId }; }, 5);
+  if (!r.ok) return r;
+  if (r.data.state === "devolviendo") await moneyBack(r.data.payId, r.data.m);
+  return { ok: true, data: r.data.code };
 }
 
 /* ——— Sponsor ——— */

@@ -12,7 +12,7 @@ export async function rpc<T>(fn: string, body: object): Promise<T> {
   if (!r.ok) throw new Error(`Base de datos: ${fn} respondió ${r.status}`);
   return (await r.json()) as T;
 }
-const KINDS = ["users", "creators", "asks", "gifts", "leads", "reports", "notices", "audit", "media"] as const;
+const KINDS = ["users", "creators", "asks", "gifts", "leads", "reports", "notices", "audit", "media", "merchants", "products", "checks"] as const;
 type Kind = (typeof KINDS)[number];
 type Row = { t: Kind; i: string; n: number; d: Record<string, unknown> | null };
 const idOf = (k: Kind, x: object) => (k === "creators" ? (x as { handle: string }).handle : (x as { id: string }).id);

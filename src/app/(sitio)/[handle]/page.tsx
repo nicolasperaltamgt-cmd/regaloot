@@ -11,7 +11,7 @@ import { publicProfile } from "@/domain/views";
 import { demoMode } from "@/server/mode";
 import { AskBoard } from "@/components/ask";
 import { board } from "@/domain/gifts";
-import { payOn } from "@/server/pay";
+import { payMode } from "@/server/pay";
 import { store } from "@/server/store";
 const now = () => Date.now();
 type Q = { params: Promise<{ handle: string }> };
@@ -36,7 +36,7 @@ export default async function P({ params }: Q) {
           <p className="mt-6 flex max-w-sm gap-3 text-[15px] text-muted"><EyeOff size={20} className="mt-0.5 shrink-0" />{demoMode ? `${c.name} recibe tu regalo sin que se sepa dónde vive ni dónde lo retira.` : `${c.name} no dio su dirección: ningún fan ve dónde retira sus regalos.`}</p>
           <div className="mt-2"><ReportBtn handle={c.handle} /></div>
         </div>
-        <div id="lista" className="min-w-0 scroll-mt-20">{demoMode ? <Wishlist p={p} /> : <AskBoard c={{ handle: c.handle, name: c.name }} list={board(await store.read(), c.handle, now(), payOn)} />}</div>
+        <div id="lista" className="min-w-0 scroll-mt-20">{demoMode ? <Wishlist p={p} /> : <AskBoard c={{ handle: c.handle, name: c.name }} list={board(await store.read(), c.handle, now(), await payMode())} />}</div>
       </div>
     </div>
   );

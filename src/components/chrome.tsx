@@ -37,8 +37,8 @@ export function Header({ who, real }: { who: Who; real?: boolean }) {
 export function Footer({ real, sells }: { real?: boolean; sells?: boolean }) {
   const cols: [string, [string, string][]][] = real ? [
     ["Fans", [["/pedir", "Pedile a tu streamer"], ["/explorar", "Streamers"]]],
-    ["Streamers y marcas", [["/crear", "Creá tu Regaloot"], ["/marcas", "Sumá tu marca"]]],
-    ["Soporte", [["/ayuda", "Centro de ayuda"], ["/legales", "Términos y privacidad"]]],
+    ["Streamers y marcas", [["/crear", "Creá tu Regaloot"], ["/catalogo", "Catálogo"], ["/comercios", "Sumá tu comercio"], ["/marcas", "Sponsors"]]],
+    ["Soporte", [["/ayuda", "Centro de ayuda"], ["/legales", "Términos y privacidad"], ...(sells ? [["/arrepentimiento", "Botón de arrepentimiento"] as [string, string]] : [])]],
   ] : [
     ["Creadores", [["/crear", "Creá tu Regaloot"], ["/explorar", "Streamers de Kick"], ["/#privacidad", "Privacidad"]]],
     ["Marcas", [["/marcas", "Sumá tu marca"], ["/marcas#contacto", "Socios fundadores"], ["/presentacion", "Ver presentación"]]],

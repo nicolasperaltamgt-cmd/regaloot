@@ -20,7 +20,8 @@ services:
         sync: false # Dirección del proyecto de Supabase: https://....supabase.co
       - key: SUPABASE_SECRET_KEY
         sync: false # Te la pide Render al crear la app.
-      # Para cobrar, agregá MP_ACCESS_TOKEN en Render > Environment. Sin esa clave la app funciona, con los pagos apagados.
+      - key: LAUNCH_STAGE
+        value: early_access # early_access, private_beta o production. Cargar claves de Mercado Pago no alcanza para cobrar.
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL

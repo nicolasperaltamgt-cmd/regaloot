@@ -80,7 +80,7 @@ const thx = ["¡Lo estrené en el directo de ayer, gracias!", "No lo puedo creer
 
 /** Versión real: arranca vacía. Los porcentajes son un punto de partida y no se usan hasta abrir las compras. */
 export const blank = (now: number): DB => ({
-  v: VERSION, seededAt: now, users: [], creators: [], wishes: [], merchants: [], products: [], orders: [], claims: [], points: [], campaigns: [], leads: [], reports: [], notices: [], alerts: [], audit: [], media: [], asks: [], gifts: [],
+  v: VERSION, seededAt: now, users: [], creators: [], wishes: [], merchants: [], products: [], orders: [], claims: [], points: [], campaigns: [], leads: [], reports: [], notices: [], alerts: [], audit: [], media: [], asks: [], gifts: [], checks: [],
   finance: { service: 9, shipCharge: 0, shipCost: 0, processing: 6, tax: 21, returns: 1.5, sponsorship: 0, allowNegative: false },
 });
 
@@ -136,7 +136,7 @@ export function seed(now: number): DB {
   }));
 
   return {
-    v: VERSION, seededAt: now, finance, merchants, products: prods, creators: cs, wishes, orders, points, campaigns, leads: [], alerts: [], media: [], asks: [], gifts: [],
+    v: VERSION, seededAt: now, finance, merchants, products: prods, creators: cs, wishes, orders, points, campaigns, leads: [], alerts: [], media: [], asks: [], gifts: [], checks: [],
     users: [
       ...cs.map((c) => ({ id: `u-${c.handle}`, email: `${c.handle}@demo.example`, name: c.name, role: "creador" as const, ref: c.handle })),
       { id: "u-comercio", email: "comercio@demo.example", name: "Tienda Respawn", role: "comercio", ref: "respawn" }, { id: "u-almacen", email: "almacen@demo.example", name: "Almacén Sur", role: "comercio", ref: "almacen" },

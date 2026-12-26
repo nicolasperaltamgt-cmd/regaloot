@@ -40,7 +40,7 @@ class JsonStore implements Store {
       try { const d = JSON.parse(readFileSync(file, "utf8")) as DB; if (d.v === VERSION) this.db = d; } catch { /* primera vez */ }
       if (!this.db) this.save(seed(Date.now()));
     }
-    this.db!.asks ??= []; this.db!.gifts ??= [];
+    this.db!.asks ??= []; this.db!.gifts ??= []; this.db!.checks ??= [];
     return this.db!;
   }
   async read() { return this.get(); }

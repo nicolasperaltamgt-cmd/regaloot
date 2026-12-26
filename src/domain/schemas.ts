@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { reserved } from "@/config/brand";
+import { MANUAL } from "./launch";
+import { validCuit } from "./partners";
 import { CATS, NICHES, REASONS } from "./types";
 
 const text = (max: number, min = 0) => z.string().trim().min(min, min > 1 ? `Escribí al menos ${min} caracteres.` : "Completá este campo.").max(max, `Hasta ${max} caracteres.`);
@@ -14,6 +16,15 @@ export const socials = z.object({ kick: social, twitch: social, youtube: social,
 
 export const s = {
   id: z.object({ id }),
+  partner: z.object({
+    email, password: z.string().min(10, "La contraseña necesita al menos 10 caracteres.").max(100), name: text(60, 2), legalName: text(100, 3), cuit: z.string().trim().refine(validCuit, "Revisá el CUIT."),
+    taxStatus: z.enum(["monotributo", "responsable_inscripto", "exento"]), phone: z.string().trim().regex(/^[+\d\s()-]{8,25}$/, "Revisá el teléfono."), about: text(300, 10), shipping: text(300, 10), returns: text(300, 10),
+    terms: z.literal(true, "Aceptá las condiciones para comercios."),
+  }),
+  reviewPartner: z.object({ id, status: z.enum(["aprobado", "rechazado", "suspendido"]), commission: z.number().min(0).max(30) }),
+  launchCheck: z.object({ id: z.enum([...MANUAL.map((m) => m[0]), "aprobacion"] as unknown as [string, ...string[]]), done: z.boolean(), note: text(200, 10) }),
+  revoke: z.object({ code: z.string().trim().toUpperCase().regex(/^RG\d{6}$/, "El código empieza con RG y tiene 6 números."), operation: z.string().trim().regex(/^\d{1,30}$/, "Escribí solo los números de la operación.") }),
+  shipGift: z.object({ id, to: z.enum(["comprado", "enviado"]), track: text(60) }),
   login: z.object({ email, password: z.string().min(1).max(100) }),
   checkout: z.object({
     handle, productId: id, variant: text(40), message: text(200), name: text(40), email, showName: z.boolean(),
@@ -48,7 +59,7 @@ export const s = {
   alert: z.object({ color, style: z.enum(["tarjeta", "banda"]), seconds: z.number().int().min(3).max(20), showMessage: z.boolean() }),
   product: z.object({
     id: id.optional(), name: text(80, 3), cat: z.enum(CATS), price: z.number().int().min(1000, "El precio mínimo es $1.000.").max(20_000_000), desc: text(400, 10),
-    photo: image, variants: z.array(text(30, 1)).max(8), stock: z.number().int().min(0).max(9999), active: z.boolean(),
+    photo: image, variants: z.array(text(30, 1)).max(8), stock: z.number().int().min(0).max(9999), active: z.boolean(), shipCost: z.number().int().min(0).max(500_000).optional(),
   }),
   campaign: z.object({ name: text(60, 3), budget: z.number().int().min(50_000, "El presupuesto mínimo es $50.000.").max(100_000_000), pct: z.number().int().min(5).max(50), products: z.array(id).min(1, "Elegí al menos un producto.").max(10), handles: z.array(handle).min(1, "Elegí al menos un creador.").max(20) }),
   lead: z.object({ company: text(80, 2), name: text(60, 2), email, kind: z.enum(["Marca", "Comercio", "Operador logístico", "Inversor", "Creador"]), message: text(800), founder: z.boolean() }),
