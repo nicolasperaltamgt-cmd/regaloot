@@ -3,7 +3,7 @@ import type { Ctx } from "@/domain/engine";
 import { blank } from "./seed";
 
 /** Base online (Supabase, ver supabase/regaloot.sql). Cada servidor guarda una copia y pide solo los cambios. */
-const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+const url = process.env.SUPABASE_URL?.trim().replace(/\/(rest\/v1\/?)?$/, ""), key = process.env.SUPABASE_SECRET_KEY?.trim();
 export const cloudOn = !!url && !!key;
 export async function rpc<T>(fn: string, body: object): Promise<T> {
   const h: Record<string, string> = { apikey: key!, "content-type": "application/json" };

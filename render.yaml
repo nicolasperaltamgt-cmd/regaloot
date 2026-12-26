@@ -17,7 +17,7 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: SUPABASE_URL
-        value: https://zvfihuivptchftuzbedj.supabase.co
+        sync: false # Dirección del proyecto de Supabase: https://....supabase.co
       - key: SUPABASE_SECRET_KEY
         sync: false # Te la pide Render al crear la app.
       # Para cobrar, agregá MP_ACCESS_TOKEN en Render > Environment. Sin esa clave la app funciona, con los pagos apagados.
