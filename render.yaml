@@ -16,6 +16,8 @@ services:
         value: "false"
       - key: COOKIE_SECURE
         value: "true"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://regaloot.com
       - key: SUPABASE_URL
         sync: false # Dirección del proyecto de Supabase: https://....supabase.co
       - key: SUPABASE_SECRET_KEY
