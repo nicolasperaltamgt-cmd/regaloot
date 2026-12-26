@@ -1,0 +1,28 @@
+# Receta para Render: prende la app con el plan gratis. Las claves no van acá.
+services:
+  - type: web
+    name: regaloot
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npx next start -p $PORT
+    healthCheckPath: /api/salud
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: DEMO_MODE
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SUPABASE_URL
+        value: https://zvfihuivptchftuzbedj.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false # Te la pide Render al crear la app.
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@regaloot.local
+      - key: ADMIN_PASSWORD
+        generateValue: true
