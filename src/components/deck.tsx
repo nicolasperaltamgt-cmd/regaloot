@@ -20,7 +20,7 @@ const FULL: Step[] = [
   { who: "Streamer", t: "Si algo falla, reclama desde su panel", d: "Un auricular llegó sin sonido. El paquete vuelve al comercio y se cambia sin que nadie comparta sus datos.", run: async (tk) => { const x = await must(present("reclamar", tk)); await as("u-lunavera"); return x; }, url: () => "/panel/devoluciones" },
   { who: "Marca", t: "La marca mide lo que vendió", d: "Impresiones, interacciones, regalos y ventas por creador. Las métricas de alcance son simuladas.", wide: true, run: async (tk) => { await as("u-sponsor"); return tk; }, url: () => "/sponsor" },
   { who: "Regaloot", t: "Cada operación tiene que cerrar", d: "Movés comisión, servicio, envío e impuestos y ves quién gana cuánto. Si da pérdida, la compra se bloquea.", wide: true, run: async (tk) => { await as("u-admin"); return tk; }, url: () => "/admin/simulador" },
-  { who: "Próximo paso", t: "Buscamos a los primeros socios", d: "Todavía no hay acuerdos firmados. Los socios fundadores definen con nosotros las condiciones y las primeras campañas.", wide: true, run: async (tk) => { await logout(); return tk; }, url: () => "/marcas#contacto" },
+  { who: "Próximo paso", t: "Buscamos a los primeros sponsors", d: "Todavía no hay acuerdos firmados. Los primeros sponsors definen con nosotros las condiciones y las primeras campañas.", wide: true, run: async (tk) => { await logout(); return tk; }, url: () => "/marcas#contacto" },
 ];
 const SPONSORS: Step[] = [
   { who: "La oportunidad", t: "Un momento de compra que hoy se pierde", d: "Los fans ya quieren regalar. Como el streamer no puede publicar su dirección, ninguna marca participa de ese gesto.", wide: true, run: () => must(present("preparar", "")), url: () => "/marcas" },
@@ -30,7 +30,7 @@ const SPONSORS: Step[] = [
   { who: "En vivo", t: "Tu producto aparece en pleno directo", d: "Cada regalo dispara una alerta en la transmisión, a la vista de toda la comunidad.", wide: true, run: async (tk) => { await as("u-lunavera"); setTimeout(() => void testAlert("auris"), 2500); return tk; }, url: () => "/alerta/demo-lunavera?fondo=1" },
   { who: "Tu panel", t: "Sabés qué vendió cada streamer", d: "Ventas, aporte y retorno por creador, producto y semana. El alcance y las impresiones de la demo son simulados.", wide: true, run: async (tk) => { await as("u-sponsor"); return tk; }, url: () => "/sponsor" },
   { who: "Tu panel", t: "Creás una campaña en un minuto", d: "Elegís productos, streamers, porcentaje y un tope de gasto. Probalo acá mismo: aparece enseguida en las listas.", wide: true, run: async (tk) => { await as("u-sponsor"); return tk; }, url: () => "/sponsor/campanas" },
-  { who: "Próximo paso", t: "Sumate como socio fundador", d: "Todavía no hay acuerdos firmados. Los primeros socios definen con nosotros las condiciones y las campañas de lanzamiento.", wide: true, run: async (tk) => { await logout(); return tk; }, url: () => "/marcas#contacto" },
+  { who: "Próximo paso", t: "Sumate como sponsor", d: "Todavía no hay acuerdos firmados. Los primeros sponsors definen con nosotros las condiciones y las campañas de lanzamiento.", wide: true, run: async (tk) => { await logout(); return tk; }, url: () => "/marcas#contacto" },
 ];
 export function Deck({ sponsors }: { sponsors: boolean }) {
   const STEPS = sponsors ? SPONSORS : FULL;

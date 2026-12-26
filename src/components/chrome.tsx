@@ -44,7 +44,7 @@ export function Footer({ real, sells }: { real?: boolean; sells?: boolean }) {
     ["Soporte", [["/ayuda", "Centro de ayuda"], ["/legales", "Términos y privacidad"]]],
   ] : [
     ["Creadores", [["/crear", "Creá tu Regaloot"], ["/explorar", "Streamers de Kick"], ["/#privacidad", "Privacidad"]]],
-    ["Marcas", [["/marcas", "Sumá tu marca"], ["/marcas#contacto", "Socios fundadores"], ["/presentacion", "Ver presentación"]]],
+    ["Marcas", [["/marcas", "Sumá tu marca"], ["/marcas#contacto", "Ser sponsor"], ["/presentacion", "Ver presentación"]]],
     ["Soporte", [["/ayuda", "Centro de ayuda"], ["/ayuda#devoluciones", "Devoluciones"], ["/legales", "Términos y privacidad"]]],
   ];
   return (
