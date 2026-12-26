@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Armchair, Check, ExternalLink, Gamepad2, Gift, Headphones, Heart, Keyboard, LoaderCircle, Mic, Mouse, Plus, Shirt, Sun, Trash2, X } from "lucide-react";
 import type { AskView } from "@/domain/asks";
+import { ars } from "@/domain/finance";
+import type { BoardItem } from "@/domain/gifts";
 import { addToList, answerAsk, ask, deleteAccount } from "@/server/actions";
 import { useUrl } from "./share";
 import { Act, CopyBtn, Empty, Modal, useAct } from "./ui";
@@ -40,8 +42,8 @@ function Done({ s, again }: { s: Sent; again: () => void }) {
 }
 
 /** Lista pública del streamer: lo que eligió o aceptó. */
-export function AskBoard({ c, list }: { c: { handle: string; name: string }; list: AskView[] }) {
-  return <div className="grid gap-10 lg:pt-6"><section><h2 className="h2">Lo que quiere {c.name}</h2>{list.length ? <ul className="mt-6 grid gap-3 sm:grid-cols-2">{list.map((a) => <li key={a.id} className="flex items-center gap-4 rounded-[22px] bg-surface p-4"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-info-bg text-brand-ink"><Gift size={24} /></span><span className="min-w-0 flex-1"><b className="block break-words leading-snug">{a.item}</b><span className="text-[15px] text-muted">{a.count ? people(a.count) : "Lo eligió para su lista"}</span></span><Act className="icon-btn border-[1.5px] text-brand-ink" label={`Yo también le regalaría ${a.item}`} ok="¡Sumado!" run={() => ask({ who: c.handle, item: a.item })}><Heart size={20} /></Act></li>)}</ul> : <p className="mt-4 text-lg text-muted">Su lista está vacía. Proponele algo.</p>}</section>
+export function AskBoard({ c, list }: { c: { handle: string; name: string }; list: BoardItem[] }) {
+  return <div className="grid gap-10 lg:pt-6"><section><h2 className="h2">Lo que quiere {c.name}</h2>{list.length ? <ul className="mt-6 grid gap-3 sm:grid-cols-2">{list.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-4 rounded-[22px] bg-surface p-4"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-info-bg text-brand-ink"><Gift size={24} /></span><span className="min-w-0 flex-1"><b className="block break-words leading-snug">{a.item}</b><span className="text-[15px] text-muted">{a.count ? people(a.count) : "Lo eligió para su lista"}</span></span>{a.given ? <span className="tag bg-ok-bg text-ok">Ya se lo regalaron</span> : <Act className="icon-btn border-[1.5px] text-brand-ink" label={`Yo también le regalaría ${a.item}`} ok="¡Sumado!" run={() => ask({ who: c.handle, item: a.item })}><Heart size={20} /></Act>}{a.price && <Link href={`/${c.handle}/regalar/${a.id}`} aria-label={`Regalar ${a.item} por ${ars(a.price)}`} className="btn btn-main w-full"><Gift size={19} />Regalar, {ars(a.price)}</Link>}</li>)}</ul> : <p className="mt-4 text-lg text-muted">Su lista está vacía. Proponele algo.</p>}</section>
     <section><h2 className="h3 mb-4">¿No está lo que buscás?</h2><AskForm to={c} /></section></div>;
 }
 

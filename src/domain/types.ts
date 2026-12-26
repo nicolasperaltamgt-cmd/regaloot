@@ -1,5 +1,5 @@
 export type Role = "creador" | "comercio" | "sponsor" | "admin";
-export type User = { id: string; email: string; name: string; role: Role; ref: string; pass?: string; blocked?: boolean };
+export type User = { id: string; email: string; name: string; role: Role; ref: string; pass?: string; blocked?: boolean; /** Cambio de contraseña: pedido, huella del enlace y desde cuándo valen las sesiones. */ resetAsk?: number; reset?: { hash: string; until: number }; since?: number };
 
 export const SOCIALS = ["kick", "twitch", "youtube", "instagram", "tiktok"] as const;
 export type Social = (typeof SOCIALS)[number];
@@ -17,9 +17,9 @@ export type Creator = {
   privacy: { showThanks: boolean; showGifters: boolean; acceptMessages: boolean };
   alert: AlertCfg; visits: number[]; suspended?: boolean; demo: boolean;
   /** Código a la espera de verificar el canal. Si no está, el canal ya fue verificado. */
-  proof?: string;
+  proof?: string; /** PRIVADO: sucursal de correo y quién retira. Nunca un domicilio. */ pickup?: { who: string; branch: string };
 };
-export type Ask = { id: string; handle: string; item: string; fans: string[]; own: boolean; status: "nuevo" | "quiere" | "no"; hidden: boolean; at: number };
+export type Ask = { id: string; handle: string; item: string; fans: string[]; own: boolean; status: "nuevo" | "quiere" | "no"; hidden: boolean; at: number; /** Precio para el fan y costo interno, en pesos. */ price?: number; cost?: number; pricedAt?: number };
 export type Wish = { id: string; handle: string; productId: string; max: number; got: number; featured: boolean; note: string };
 export type Merchant = { id: string; name: string; about: string; commission: number };
 export type Product = {
@@ -67,6 +67,13 @@ export type Finance = {
 export type DB = {
   v: number; seededAt: number; users: User[]; creators: Creator[]; wishes: Wish[]; merchants: Merchant[]; products: Product[];
   orders: Order[]; claims: Claim[]; points: Point[]; campaigns: Campaign[]; leads: Lead[]; reports: Report[]; notices: Notice[];
-  alerts: AlertEvt[]; audit: Audit[]; media: Media[]; asks: Ask[]; finance: Finance;
+  alerts: AlertEvt[]; audit: Audit[]; media: Media[]; asks: Ask[]; gifts: Gift[]; finance: Finance;
+};
+export type GiftState = "pendiente" | "pagado" | "comprado" | "enviado" | "recibido" | "devolviendo" | "reembolsado";
+/** Regalo pagado de la versión real. */
+export type Gift = {
+  id: string; token: string; code: string; askId: string; handle: string; item: string; price: number; name: string; message: string; state: GiftState; at: number; events: { s: GiftState; at: number }[];
+  /** PRIVADO: costo, pago y seguimiento del correo. */
+  cost: number; payId?: string; badPay?: string; test?: boolean; track?: string; asked?: number; thanks?: string;
 };
 export class AppError extends Error {}

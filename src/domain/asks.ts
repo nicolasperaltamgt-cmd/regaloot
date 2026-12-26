@@ -1,5 +1,6 @@
 import type { Ctx } from "./engine";
 import { log } from "./engine";
+import { given } from "./gifts";
 import { moderate } from "./moderation";
 import { AppError, type Ask, type Creator, type DB } from "./types";
 
@@ -47,6 +48,7 @@ export function addOwn(db: DB, c: Ctx, handle: string, item: string) {
 export function answer(db: DB, handle: string, id: string, to: "quiere" | "no") {
   const a = db.asks.find((x) => x.id === id && x.handle === handle);
   if (!a) throw new AppError("No encontramos ese pedido.");
+  if (to === "no" && given(db, a.id)) throw new AppError("Ya te lo están regalando: esperá a que llegue.");
   if (to === "no" && a.own && !a.fans.length) db.asks.splice(db.asks.indexOf(a), 1); else a.status = to;
 }
 /** Pedidos que ya esperan a alguien por su nombre de usuario o el de sus redes. */

@@ -10,7 +10,7 @@
     "test:nube": "playwright test -c playwright.nube.config.ts",
     "test:real": "playwright test -c playwright.real.config.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/engine.test.ts tests/asks.test.ts tests/cloud.test.ts",
+    "test": "tsx --test tests/engine.test.ts tests/asks.test.ts tests/cloud.test.ts tests/gifts.test.ts",
     "test:e2e": "next build && playwright test"
   },
   "dependencies": {

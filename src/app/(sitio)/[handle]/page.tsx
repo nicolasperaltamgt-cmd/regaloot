@@ -10,8 +10,10 @@ import { Wishlist } from "@/components/wishlist";
 import { publicProfile } from "@/domain/views";
 import { demoMode } from "@/server/mode";
 import { AskBoard } from "@/components/ask";
-import { listed } from "@/domain/asks";
+import { board } from "@/domain/gifts";
+import { payOn } from "@/server/pay";
 import { store } from "@/server/store";
+const now = () => Date.now();
 type Q = { params: Promise<{ handle: string }> };
 export async function generateMetadata({ params }: Q): Promise<Metadata> {
   const p = publicProfile((await store.read()), (await params).handle);
@@ -31,10 +33,10 @@ export default async function P({ params }: Q) {
           <p className="mt-4 max-w-xl">{c.bio}</p>
           <div className="my-5 flex gap-2"><ShareBtn c={c} /></div>
           <Socials s={c.socials} demo={c.demo} />
-          <p className="mt-6 flex max-w-sm gap-3 text-[15px] text-muted"><EyeOff size={20} className="mt-0.5 shrink-0" />{demoMode ? `${c.name} recibe tu regalo sin que se sepa dónde vive ni dónde lo retira.` : `${c.name} no dio su dirección: Regaloot no la pide.`}</p>
+          <p className="mt-6 flex max-w-sm gap-3 text-[15px] text-muted"><EyeOff size={20} className="mt-0.5 shrink-0" />{demoMode ? `${c.name} recibe tu regalo sin que se sepa dónde vive ni dónde lo retira.` : `${c.name} no dio su dirección: ningún fan ve dónde retira sus regalos.`}</p>
           <div className="mt-2"><ReportBtn handle={c.handle} /></div>
         </div>
-        <div id="lista" className="min-w-0 scroll-mt-20">{demoMode ? <Wishlist p={p} /> : <AskBoard c={{ handle: c.handle, name: c.name }} list={listed((await store.read()), c.handle)} />}</div>
+        <div id="lista" className="min-w-0 scroll-mt-20">{demoMode ? <Wishlist p={p} /> : <AskBoard c={{ handle: c.handle, name: c.name }} list={board(await store.read(), c.handle, now(), payOn)} />}</div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role, User } from "@/domain/types";
@@ -18,6 +18,8 @@ function secret() {
 const sign = (v: string) => createHmac("sha256", secret()).update(v).digest("base64url");
 
 export function hash(pw: string) { const salt = randomBytes(16).toString("hex"); return `${salt}:${scryptSync(pw, salt, 32).toString("hex")}`; }
+/** De los enlaces de un solo uso se guarda la huella, nunca el enlace. */
+export const mark = (t: string) => createHash("sha256").update(t).digest("hex");
 export function check(pw: string, stored = "") {
   const [salt, h] = stored.split(":");
   if (!salt || !h) return false;
@@ -36,7 +38,7 @@ export async function me(): Promise<User | null> {
   const good = Buffer.from(sign(`${id}.${exp}`)), got = Buffer.from(sig);
   if (good.length !== got.length || !timingSafeEqual(good, got) || Number(exp) < Date.now()) return null;
   const u = (await store.read()).users.find((x) => x.id === id);
-  return u && !u.blocked ? u : null;
+  return u && !u.blocked && Number(exp) - DAYS * 864e5 >= (u.since ?? 0) ? u : null; // Al cambiar la contraseña se cierran las sesiones viejas.
 }
 export const home: Record<Role, string> = { creador: "/panel", comercio: "/comercio", sponsor: "/sponsor", admin: "/admin" };
 /** Para páginas: sin sesión va a ingresar; con otro rol, a su propio panel. */

@@ -34,7 +34,7 @@ export function Header({ who, real }: { who: Who; real?: boolean }) {
   );
 }
 
-export function Footer({ real }: { real?: boolean }) {
+export function Footer({ real, sells }: { real?: boolean; sells?: boolean }) {
   const cols: [string, [string, string][]][] = real ? [
     ["Fans", [["/pedir", "Pedile a tu streamer"], ["/explorar", "Streamers"]]],
     ["Streamers y marcas", [["/crear", "Creá tu Regaloot"], ["/marcas", "Sumá tu marca"]]],
@@ -50,7 +50,7 @@ export function Footer({ real }: { real?: boolean }) {
         <div><Logo /><p className="mt-4 max-w-xs text-muted">Compartí tu contenido, no tu dirección.</p><p className="text-muted" lang="en">Real gifts. Private address.</p></div>
         {cols.map(([t, l]) => <nav key={t} aria-label={t}><p className="mb-2 font-semibold">{t}</p>{l.map(([h, x]) => <Link key={h} href={h} className="block py-2 text-muted hover:text-ink">{x}</Link>)}</nav>)}
       </div>
-      <div className="wrap border-t py-6 text-sm text-muted">{real ? "Versión Beta. Las compras todavía no están abiertas." : "Demostración de producto. Creadores, comercios, marcas y métricas son ficticios; los pagos y envíos son simulados."} Regaloot es independiente y no está afiliado a Kick. Fotos: <a className="underline" href="https://unsplash.com" rel="noreferrer" target="_blank">Unsplash</a>.</div>
+      <div className="wrap border-t py-6 text-sm text-muted">{real ? sells ? <>Versión Beta. <Link href="/ayuda#devoluciones" className="font-semibold text-ink underline">Botón de arrepentimiento</Link>.</> : "Versión Beta. Las compras todavía no están abiertas." : "Demostración de producto. Creadores, comercios, marcas y métricas son ficticios; los pagos y envíos son simulados."} Regaloot es independiente y no está afiliado a Kick. Fotos: <a className="underline" href="https://unsplash.com" rel="noreferrer" target="_blank">Unsplash</a>.</div>
     </footer>
   );
 }

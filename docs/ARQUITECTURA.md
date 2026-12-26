@@ -20,10 +20,20 @@ Toda acción que cambia datos pasa por `run()` (`src/server/actions.ts`): límit
 ## Dinero
 `split()` en `src/domain/finance.ts` calcula el reparto. Una compra con margen negativo se bloquea salvo autorización del administrador. Todos los porcentajes son supuestos.
 
+## Pagos de la versión real
+Reglas en `src/domain/gifts.ts`; conexión con Mercado Pago en `src/server/pay.ts` y `src/server/gifts.ts`.
+1. El equipo pone precio a un producto aceptado. Vale 7 días. Con pérdida, pide autorización.
+2. El fan reserva por 30 minutos y paga en la página de Mercado Pago. La tarjeta nunca pasa por Regaloot.
+3. El estado sale de consultar el pago con la clave del servidor. Ni la dirección de vuelta ni el aviso alcanzan para darlo por pagado, y repetirlos no cambia nada.
+4. Un pago doble, tarde, de menos o en otra moneda se devuelve solo. Si Mercado Pago no responde, queda «Devolviendo el dinero» y se reintenta.
+5. El fan sigue el regalo con un enlace secreto, sin sucursal, costo ni número de seguimiento. El streamer no ve el precio.
+
+Sin email automático: el enlace de seguimiento lo guarda el fan, y el de contraseña lo genera y manda el equipo.
+
 ## La mascota que aconseja
 `src/domain/advice.ts` elige entre los regalos disponibles según presupuesto, estilo, notas y destacados del creador. **Son reglas propias, no una IA generativa.** El patrocinio se informa y no mejora la posición. Para conectar una IA, se reemplaza la llamada en `src/server/advice.ts` y se mantienen los mismos datos públicos de entrada.
 
 ## Base online
-La demo guarda en `.data/demo.json`. La versión real guarda en `.data/real.json` o, si están `SUPABASE_URL` y `SUPABASE_SECRET_KEY`, en Supabase con `supabase/regaloot.sql` (`src/server/cloud.ts`). Cada servidor tiene una copia y pide solo los cambios; si dos guardan a la vez, uno reintenta. El navegador nunca habla con la base. `schema.sql` es el borrador viejo, para cuando haya compras.
+La demo guarda en `.data/demo.json`. La versión real guarda en `.data/real.json` o, si están `SUPABASE_URL` y `SUPABASE_SECRET_KEY`, en Supabase con `supabase/regaloot.sql` (`src/server/cloud.ts`). Cada servidor tiene una copia y pide solo los cambios; si dos guardan a la vez, uno reintenta. El navegador nunca habla con la base. `schema.sql` es un borrador viejo que no se usa.
 
-Para publicar hacen falta estas variables en el alojamiento: `DEMO_MODE=false`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `COOKIE_SECURE=true` y `NEXT_PUBLIC_SITE_URL`. Nunca subir `.env.real` ni `.data`.
+Para publicar hacen falta estas variables en el alojamiento: `DEMO_MODE=false`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `COOKIE_SECURE=true` y `NEXT_PUBLIC_SITE_URL` (en Render se detecta sola). Para cobrar, `MP_ACCESS_TOKEN`. Nunca subir `.env.real` ni `.data`.

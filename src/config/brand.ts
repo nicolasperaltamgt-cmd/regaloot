@@ -13,4 +13,4 @@ export const brand = {
 };
 
 /** Palabras que no pueden ser nombre de usuario porque son rutas de la app. */
-export const reserved = ["admin", "alerta", "api", "ayuda", "comercio", "crear", "explorar", "icono", "ingresar", "legales", "marcas", "offline", "panel", "pedido", "pedir", "presentacion", "producto", "regaloot", "soporte", "sponsor"];
+export const reserved = ["admin", "alerta", "api", "ayuda", "clave", "comercio", "crear", "explorar", "icono", "ingresar", "legales", "marcas", "offline", "panel", "pedido", "pedir", "presentacion", "producto", "regalo", "regaloot", "soporte", "sponsor"];

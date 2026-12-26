@@ -20,6 +20,7 @@ services:
         value: https://zvfihuivptchftuzbedj.supabase.co
       - key: SUPABASE_SECRET_KEY
         sync: false # Te la pide Render al crear la app.
+      # Para cobrar, agregá MP_ACCESS_TOKEN en Render > Environment. Sin esa clave la app funciona, con los pagos apagados.
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
