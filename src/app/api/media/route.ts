@@ -12,7 +12,8 @@ export async function POST(req: Request) {
   if (origin && new URL(origin).host !== req.headers.get("host")) return Response.json({ error: "Origen no permitido." }, { status: 403 });
   const u = await me(), addr = await ip();
   if (await limited(`media:${u?.id ?? addr}`, 15)) return Response.json({ error: "Demasiadas fotos juntas. Esperá un minuto." }, { status: 429 });
-  if (Number(req.headers.get("content-length") ?? 0) > MAX) return Response.json({ error: "La foto es muy pesada." }, { status: 413 });
+  const len = Number(req.headers.get("content-length") ?? 0);
+  if (!len || len > MAX) return Response.json({ error: "La foto es muy pesada." }, { status: 413 });
   const buf = Buffer.from(await req.arrayBuffer());
   const mime = magic.find(([, t]) => t(buf))?.[0];
   if (!mime || buf.length > MAX) return Response.json({ error: "Usá una foto JPG, PNG o WebP." }, { status: 400 });

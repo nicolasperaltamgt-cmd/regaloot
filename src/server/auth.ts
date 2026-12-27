@@ -54,7 +54,8 @@ export async function limited(key: string, max: number, ms = 60_000) {
   const m = (g.__rghits ??= new Map<string, number[]>()), now = Date.now();
   const hits = (m.get(key) ?? []).filter((t) => now - t < ms);
   hits.push(now); m.set(key, hits);
-  if (m.size > 5000) m.clear();
+  // Si crece, sacamos solo las claves ya vencidas (no las activas): así nadie puede borrar los contadores de todos llenando el mapa.
+  if (m.size > 5000) for (const [k, v] of m) { if (v.every((t) => now - t >= ms)) m.delete(k); if (m.size <= 5000) break; }
   if (hits.length > max) return true;
   return !demoMode && cloudOn ? rpc<boolean>("rg_limite", { k: sign(`limite:${key}`), maximo: max, ms }) : false;
 }
