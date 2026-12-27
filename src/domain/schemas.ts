@@ -51,7 +51,7 @@ export const s = {
     photo: image, variants: z.array(text(30, 1)).max(8), stock: z.number().int().min(0).max(9999), active: z.boolean(),
   }),
   campaign: z.object({ name: text(60, 3), budget: z.number().int().min(50_000, "El presupuesto mínimo es $50.000.").max(100_000_000), pct: z.number().int().min(5).max(50), products: z.array(id).min(1, "Elegí al menos un producto.").max(10), handles: z.array(handle).min(1, "Elegí al menos un creador.").max(20) }),
-  lead: z.object({ company: text(80, 2), name: text(60, 2), email, kind: z.enum(["Marca", "Comercio", "Operador logístico", "Inversor", "Creador"]), message: text(800), founder: z.boolean() }),
+  lead: z.object({ company: text(80, 2), name: text(60, 2), email, kind: z.enum(["Marca", "Comercio", "Operador logístico", "Inversor", "Creador", "Datos personales"]), message: text(800), founder: z.boolean() }),
   report: z.object({ handle, reason: text(300, 5) }),
   finance: z.object({
     service: z.number().min(0).max(40), shipCharge: z.number().int().min(0).max(200_000), shipCost: z.number().int().min(0).max(200_000), processing: z.number().min(0).max(30),

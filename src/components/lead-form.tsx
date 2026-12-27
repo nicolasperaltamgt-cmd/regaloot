@@ -15,3 +15,13 @@ export function LeadForm({ real }: { real?: boolean }) {
     <Switch on={d.founder} set={(founder) => up({ founder })}>Quiero auspiciar</Switch>
     <button className="btn btn-main min-h-14 text-lg" disabled={busy}>Enviar</button></form>;
 }
+/** Contacto de la página legal: pide lo mínimo para poder responder. Llega al panel, en Solicitudes. */
+export function DataForm() {
+  const [d, set] = useState({ name: "", email: "", message: "" }), [done, setDone] = useState(false), [act, busy] = useAct();
+  if (done) return <div className="panel mt-6" role="status"><p className="h3 font-display font-bold">Recibimos tu mensaje</p><p className="mt-2 text-muted">Te respondemos al email que dejaste.</p></div>;
+  return <form className="panel mt-6 grid gap-5" onSubmit={(e) => { e.preventDefault(); act(() => sendLead({ ...d, company: "Consulta legal", kind: "Datos personales", founder: false }), undefined, () => setDone(true)); }}>
+    <div className="grid gap-5 sm:grid-cols-2"><div><label className="label" htmlFor="dn">Tu nombre</label><input id="dn" required minLength={2} maxLength={60} autoComplete="name" className="field" value={d.name} onChange={(e) => set({ ...d, name: e.target.value })} /></div>
+      <div><label className="label" htmlFor="de">Tu email</label><input id="de" type="email" required autoComplete="email" className="field" value={d.email} onChange={(e) => set({ ...d, email: e.target.value })} /></div></div>
+    <div><label className="label" htmlFor="dm">¿Qué necesitás?</label><textarea id="dm" required minLength={5} rows={4} maxLength={800} placeholder="Por ejemplo: quiero saber qué datos míos tienen, o que los borren." className="field" value={d.message} onChange={(e) => set({ ...d, message: e.target.value })} /></div>
+    <button className="btn btn-main min-h-14 text-lg" disabled={busy}>Enviar</button></form>;
+}
