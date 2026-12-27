@@ -1,5 +1,5 @@
 // Solo guarda archivos públicos. Las páginas nunca se guardan: pueden tener datos privados.
-const V = "regaloot-3", CORE = ["/offline", "/icono-192.png"];
+const V = "regaloot-4", CORE = ["/offline", "/icono-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

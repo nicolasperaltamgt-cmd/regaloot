@@ -12,11 +12,11 @@ import { ars } from "@/domain/finance";
 import { CATS } from "@/domain/types";
 import { publicCreator } from "@/domain/views";
 import { demoMode } from "@/server/mode";
-import { RealHome } from "@/real/home";
+import { Front } from "@/real/front";
 import { store } from "@/server/store";
 
 export default async function Home() {
-  if (!demoMode) return <RealHome />;
+  if (!demoMode) return <Front />;
   const db = (await store.read()), creators = db.creators.filter((c) => !c.suspended).map(publicCreator), star = creators.find((c) => c.handle === "benjaclutch") ?? creators[0];
   const featured = ["lunavera", "tuterios", "morapixel", "benjaclutch", "djroma", "valesuena", "julirueda"].flatMap((h) => creators.filter((c) => c.handle === h && c.socials.kick)).slice(0, 4);
   const advised = creators.filter((c) => c.socials.kick && db.creators.some((x) => x.handle === c.handle && x.pointId)).slice(0, 12);
@@ -28,7 +28,7 @@ export default async function Home() {
         <div className="wrap relative grid gap-9 pb-10 pt-8 lg:min-h-[620px] lg:grid-cols-2 lg:items-center lg:gap-10 lg:py-10">
           <div className="relative z-10">
             <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border px-4 py-2 font-semibold"><Video size={20} className="text-brand-ink" />Para streamers de Kick</p>
-            <h1 className="font-extrabold !leading-[1.1] text-[clamp(2.05rem,4.45vw,3.55rem)]"><span className="block sm:whitespace-nowrap">Tu comunidad te banca.</span><span className="block sm:whitespace-nowrap"><span className="relative inline-block text-brand-ink">Tu privacidad,<svg viewBox="0 0 300 16" preserveAspectRatio="none" className="absolute -bottom-2.5 left-[12%] h-2.5 w-[84%]" aria-hidden><path d="M4 13C80 3 200 2 296 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> también.</span></h1>
+            <h1 className="font-extrabold !leading-[1.1] text-[clamp(2.05rem,4.45vw,3.55rem)]"><span className="block sm:whitespace-nowrap">Tu comunidad te cuida,</span><span className="block sm:whitespace-nowrap"><span className="relative inline-block text-brand-ink">nosotros<svg viewBox="0 0 300 16" preserveAspectRatio="none" className="absolute -bottom-2.5 left-[12%] h-2.5 w-[84%]" aria-hidden><path d="M4 13C80 3 200 2 296 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> también.</span></h1>
             <p className="mt-8 max-w-lg text-lg text-muted lg:text-xl">Recibí regalos de tus seguidores sin compartir tu dirección. Vos creás contenido, nosotros nos encargamos del resto.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row"><Link href="/crear" className="btn btn-main min-h-14 whitespace-nowrap px-6 text-lg"><Gift size={21} />Creá tu Regaloot<ArrowRight size={20} /></Link><Link href="/explorar" className="btn btn-line min-h-14 whitespace-nowrap px-6 text-lg"><Search size={21} />Explorar streamers</Link></div>
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2"><span className="flex items-center gap-2"><ShieldCheck size={21} className="text-brand-ink" />Tu dirección, siempre privada</span><span className="flex items-center gap-2"><Zap size={21} className="text-brand-ink" />Gratis para streamers</span></p>
@@ -64,16 +64,16 @@ export default async function Home() {
         <div className="overflow-x-auto rounded-[26px] bg-surface p-3 sm:p-6"><table className="tbl text-center"><thead><tr><th>Qué puede ver</th>{["Fan", "Comercio", "Creador"].map((x) => <th key={x} className="!text-center">{x}</th>)}</tr></thead><tbody>{([["Producto y estado", 1, 1, 1], ["Mensaje del regalo", 1, 0, 1], ["Punto de retiro", 0, 0, 1], ["Código de retiro", 0, 0, 1], ["Email del comprador", 1, 0, 0]] as const).map(([t, ...v]) => <tr key={t}><td className="text-left font-medium">{t}</td>{v.map((x, i) => <td key={i}>{x ? <><Check className="inline text-ok" size={22} /><span className="sr-only">Sí</span></> : <><EyeOff className="inline text-muted" size={20} /><span className="sr-only">No</span></>}</td>)}</tr>)}</tbody></table><p className="hint mt-3">¿Y el domicilio del creador? Nadie lo ve, porque nunca lo pedimos.</p></div>
       </div></section>
 
-      <section className="wrap"><Link href="/marcas" className="group grid overflow-hidden rounded-[32px] bg-[#050a07] text-white md:grid-cols-[1fr_1.1fr]"><span className="order-last block px-7 pb-12 pt-6 md:order-none md:self-center md:py-16 md:pl-14 md:pr-4"><span className="h2 block font-display font-bold leading-[1.08]">Tus productos, en la lista de deseos de una comunidad</span><span className="mt-4 block text-lg text-white/90">Buscamos los primeros comercios y marcas para lanzar juntos.</span><span className="btn mt-7 bg-white text-[#0b0b10]">Conocer la propuesta<ArrowRight size={19} /></span></span><span className="relative block aspect-[4/3]"><Photo p="/img/caja-abierta" alt="" sizes="(max-width: 768px) 100vw, 660px" className="transition duration-700 group-hover:scale-[1.02]" /></span></Link></section>
+      <section className="wrap"><Link href="/marcas" className="group grid overflow-hidden rounded-[32px] bg-[#0a0906] text-white md:grid-cols-[1fr_1.1fr]"><span className="order-last block px-7 pb-12 pt-6 md:order-none md:self-center md:py-16 md:pl-14 md:pr-4"><span className="h2 block font-display font-bold leading-[1.08]">Tus productos, en la lista de deseos de una comunidad</span><span className="mt-4 block text-lg text-white/90">Buscamos los primeros comercios y marcas para lanzar juntos.</span><span className="btn mt-7 bg-white text-[#0b0b10]">Conocer la propuesta<ArrowRight size={19} /></span></span><span className="relative block aspect-[4/3]"><Photo p="/img/caja-abierta" alt="" sizes="(max-width: 768px) 100vw, 660px" className="transition duration-700 group-hover:scale-[1.02]" /></span></Link></section>
 
       <section className="section wrap grid gap-8 lg:grid-cols-[.7fr_1.3fr]"><h2 className="h2">Preguntas frecuentes</h2><Faq /></section>
 
-      <section data-theme="dark" className="overflow-hidden bg-[#010501] text-ink" aria-labelledby="cierre"><h2 id="cierre" className="sr-only">Tu enlace, listo en cinco minutos</h2>
+      <section data-theme="dark" className="overflow-hidden bg-[#050401] text-ink" aria-labelledby="cierre"><h2 id="cierre" className="sr-only">Tu enlace, listo en cinco minutos</h2>
         <Link href="/crear" className="group mx-auto hidden max-w-[1600px] lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/cierre.webp" alt="Elegís qué querés, elegís dónde retirar y compartís. Creá tu Regaloot." width={2000} height={667} loading="lazy" className="h-auto w-full transition duration-500 [mask-image:linear-gradient(to_right,transparent,#000_2%,#000_98%,transparent)] group-hover:brightness-110" />
         </Link>
-        <div className="wrap py-12 lg:hidden"><div className="overflow-hidden rounded-[30px] border-2 border-brand bg-[#041003] px-5 pb-6 shadow-[0_0_36px_-6px_var(--brand)] sm:px-8"><div className="-mx-5 flex items-end justify-between gap-2 sm:-mx-8">
+        <div className="wrap py-12 lg:hidden"><div className="overflow-hidden rounded-[30px] border-2 border-brand bg-[#100d03] px-5 pb-6 shadow-[0_0_36px_-6px_var(--brand)] sm:px-8"><div className="-mx-5 flex items-end justify-between gap-2 sm:-mx-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/img/cierre-mascota.webp" alt="" loading="lazy" className="w-[54%] max-w-[300px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent),linear-gradient(to_right,#000_90%,transparent)] [mask-composite:intersect]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}

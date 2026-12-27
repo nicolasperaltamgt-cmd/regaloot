@@ -74,8 +74,8 @@ export async function signup(input: unknown): Promise<Result<string>> {
     for (const src of [d.avatar, d.cover]) { ownMedia(db, src, guest); const m = db.media.find((x) => src.endsWith(x.id)); if (m) m.owner = id; }
     db.users.push({ id, email: d.email.toLowerCase(), name: d.name, role: "creador", ref: d.handle, pass: hash(d.password) });
     db.creators.push({
-      handle: d.handle, name: d.name, bio: d.bio, avatar: d.avatar, cover: d.cover, accent: "#53FC18", niche: d.niche, socials: d.socials, pointId: d.pointId || null, ...(demoMode ? {} : { proof: `RG-${randomInt(100000, 1000000)}` }),
-      privacy: { showThanks: true, showGifters: true, acceptMessages: true }, alert: { key: randomBytes(18).toString("base64url"), color: "#53FC18", style: "tarjeta", seconds: 7, showMessage: true },
+      handle: d.handle, name: d.name, bio: d.bio, avatar: d.avatar, cover: d.cover, accent: "#FFD60A", niche: d.niche, socials: d.socials, pointId: d.pointId || null, ...(demoMode ? {} : { proof: `RG-${randomInt(100000, 1000000)}` }),
+      privacy: { showThanks: true, showGifters: true, acceptMessages: true }, alert: { key: randomBytes(18).toString("base64url"), color: "#FFD60A", style: "tarjeta", seconds: 7, showMessage: true },
       visits: Array(8).fill(0), demo: false,
     });
     d.products.filter((x) => db.products.some((p) => p.id === x)).forEach((productId, i) => db.wishes.push({ id: c.id(), handle: d.handle, productId, max: 1, got: 0, featured: i < 3, note: "" }));

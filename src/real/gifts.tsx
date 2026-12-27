@@ -29,7 +29,7 @@ export async function RealGift({ token }: { token: string }) {
   const g = fanGift(await store.read(), token);
   if (!g) notFound();
   const at = (GIFT_FLOW as readonly string[]).indexOf(g.state);
-  return <div className="wrap max-w-[1080px] pb-24 pt-8">{g.state === "pagado" && <Celebrate name={g.to} accent="#53FC18" />}{g.test && <p className="mb-5 rounded-2xl bg-warn-bg p-4 font-medium text-warn">Es un pago de prueba: no se movió dinero.</p>}
+  return <div className="wrap max-w-[1080px] pb-24 pt-8">{g.state === "pagado" && <Celebrate name={g.to} accent="#FFD60A" />}{g.test && <p className="mb-5 rounded-2xl bg-warn-bg p-4 font-medium text-warn">Es un pago de prueba: no se movió dinero.</p>}
     <div className="grid gap-9 lg:grid-cols-[1.15fr_1fr]"><div><p className="text-muted">Regalo {g.code}</p><h1 className="h2 mt-1" data-testid="estado">{GIFT[g.state]}</h1><p className="mt-3 text-lg text-muted">{SAY[g.state]}</p>
       {g.state === "pendiente" && <Waiting />}
       {at >= 0 && <ol className="mt-8 grid gap-4">{GIFT_FLOW.map((s, i) => <li key={s} className={`flex items-center gap-4 ${i <= at ? "" : "text-muted"}`} aria-current={i === at ? "step" : undefined}><span className={`grid size-10 shrink-0 place-items-center rounded-full ${i <= at ? "bg-brand text-onbrand" : "bg-surface"}`}>{i <= at ? <Check size={20} /> : <span className="size-2 rounded-full bg-current" />}</span><span className={i === at ? "font-bold" : ""}>{GIFT[s]} <span className="ml-2 text-sm font-normal text-muted">{g.events.findLast((e) => e.s === s)?.day}</span></span></li>)}</ol>}

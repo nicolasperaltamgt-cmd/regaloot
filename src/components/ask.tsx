@@ -30,7 +30,7 @@ export function AskForm({ to, init = "", known = [] }: { to?: { handle: string; 
       {item.trim().length > 2 && <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-brand-ink underline" target="_blank" rel="noopener noreferrer" href={`https://listado.mercadolibre.com.ar/${encodeURIComponent(item.trim().replace(/\s+/g, "-"))}`}><ExternalLink size={18} />Buscar el modelo en Mercado Libre</a>}</div>
     {err && <p role="alert" className="rounded-2xl bg-bad-bg p-4 font-medium text-bad">{err}</p>}
     <button className="btn btn-main min-h-14 text-lg" disabled={busy}>{busy ? <LoaderCircle size={20} className="animate-spin" /> : <Gift size={20} />}Enviar pedido</button>
-    <p className="hint -mt-2">Es gratis. Todavía no se compra: es un pedido.</p>
+    <p className="hint -mt-2">Pedirlo es gratis: ahora no se te cobra nada.</p>
   </form>;
 }
 function Done({ s, again }: { s: Sent; again: () => void }) {

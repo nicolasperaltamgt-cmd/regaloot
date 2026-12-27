@@ -1,5 +1,6 @@
 import type { Creator, DB, Order, Status } from "./types";
 import { getProduct } from "./engine";
+import { tone } from "../config/covers";
 
 /**
  * Proyecciones por rol. Todo lo que sale del servidor pasa por acá:
@@ -11,7 +12,7 @@ export const LABEL: Record<Status, string> = {
 };
 
 export const publicCreator = (c: Creator) => ({
-  handle: c.handle, name: c.name, bio: c.bio, avatar: c.avatar, cover: c.cover, accent: c.accent, niche: c.niche, socials: c.socials, demo: c.demo,
+  handle: c.handle, name: c.name, bio: c.bio, avatar: c.avatar, cover: c.cover, accent: tone(c.accent), niche: c.niche, socials: c.socials, demo: c.demo,
 });
 export type PublicCreator = ReturnType<typeof publicCreator>;
 
@@ -51,7 +52,7 @@ export function fanOrder(db: DB, token: string) {
   const claim = db.claims.find((k) => k.orderId === o.id);
   return {
     code: o.code, token: o.token, status: o.status, events: o.events.map((e) => ({ s: e.s, day: day(e.at) })), costs: o.costs, variant: o.variant,
-    product: { name: p.name, photo: p.photo }, creator: { handle: c.handle, name: c.name, avatar: c.avatar, accent: c.accent },
+    product: { name: p.name, photo: p.photo }, creator: { handle: c.handle, name: c.name, avatar: c.avatar, accent: tone(c.accent) },
     message: o.message, inReview: o.hidden, showName: o.fan.showName, thanks: o.thanks,
     claim: claim ? { reason: claim.reason, status: claim.status, want: claim.want } : null,
   };
