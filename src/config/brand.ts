@@ -8,6 +8,8 @@ export const brand = {
   logoSrc: null as string | null,
   /** Etiqueta al lado del nombre. Dejala vacía ("") para sacarla. */
   stage: "Beta",
+  /** Email público para consultas y datos personales. Con "" la página legal manda al formulario. */
+  contact: "",
   color: "#53FC18",
   dark: "#0A0B0A",
 };

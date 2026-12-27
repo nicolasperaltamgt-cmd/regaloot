@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { demoMode, ip, limited, me } from "@/server/auth";
+import { demoMode, guestId, ip, limited, me } from "@/server/auth";
 import { store } from "@/server/store";
 
 const MAX = 700_000;
@@ -21,6 +21,6 @@ export async function POST(req: Request) {
   const id = randomBytes(18).toString("base64url");
   const full = !demoMode && (await store.read()).media.filter((m) => !m.owner.startsWith("alta-")).length >= 280;
   if (full) return Response.json({ error: "Por ahora no podemos recibir más fotos. Elegí una de las listas." }, { status: 507 });
-  await store.mutate((db) => { db.media.push({ id, owner: u?.id ?? `alta-${addr}`, private: priv, mime, data: buf.toString("base64") }); if (db.media.length > 300) db.media.splice(demoMode ? 0 : db.media.findIndex((m) => m.owner.startsWith("alta-")), 1); });
+  await store.mutate((db) => { const now = Date.now(); if (!demoMode) db.media = db.media.filter((m) => !m.owner.startsWith("alta-") || now - (m.at ?? 0) < 864e5); /* altas que no se terminaron */ db.media.push({ id, at: now, owner: u?.id ?? guestId(addr), private: priv, mime, data: buf.toString("base64") }); if (db.media.length > 300) db.media.splice(demoMode ? 0 : db.media.findIndex((m) => m.owner.startsWith("alta-")), 1); });
   return Response.json({ src: `/api/media/${id}` });
 }

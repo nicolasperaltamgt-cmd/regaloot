@@ -58,6 +58,8 @@ export async function limited(key: string, max: number, ms = 60_000) {
   if (hits.length > max) return true;
   return !demoMode && cloudOn ? rpc<boolean>("rg_limite", { k: sign(`limite:${key}`), maximo: max, ms }) : false;
 }
+/** Dueño provisorio de las fotos que se suben antes de terminar el alta. Lleva la huella de la dirección, nunca la dirección. */
+export const guestId = (addr: string) => `alta-${sign(`foto:${addr}`).slice(0, 24)}`;
 export async function ip() { const h = await headers(), nf = process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME ? h.get("x-nf-client-connection-ip") : null; if (nf) return nf;
   // En Render, Cloudflare pone esta cabecera y pisa la que mande el visitante. La primera de x-forwarded-for se puede falsear.
   if (process.env.RENDER) return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "render";

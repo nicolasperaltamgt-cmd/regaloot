@@ -10,7 +10,7 @@ import * as E from "@/domain/engine";
 import * as G from "@/domain/gifts";
 import { split } from "@/domain/finance";
 import { moderate } from "@/domain/moderation";
-import { check, closeSession, demoMode, hash, home, ip, limited, me, openSession, mark } from "./auth";
+import { check, closeSession, demoMode, guestId, hash, home, ip, limited, me, openSession, mark } from "./auth";
 import { giveBack, syncOpen } from "./gifts";
 import { createCheckout, payOn, siteUrl } from "./pay";
 import { store } from "./store";
@@ -60,7 +60,7 @@ export async function enterDemo(id: string): Promise<Result<string>> {
 export async function logout() { await closeSession(); }
 
 export async function signup(input: unknown): Promise<Result<string>> {
-  const guest = `alta-${await ip()}`;
+  const guest = guestId(await ip());
   const r = await run("signup", s.signup, input, null, (db, c, d) => {
     if (db.creators.some((x) => x.handle === d.handle)) throw new AppError("Ese nombre de usuario ya está en uso.");
     if (db.users.some((x) => x.email === d.email.toLowerCase())) throw new AppError("Ya hay una cuenta con ese email.");

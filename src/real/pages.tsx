@@ -6,6 +6,7 @@ import { CreatorCard } from "@/components/cards";
 import { Title } from "@/components/chrome";
 import { CopyLink } from "@/components/copy-link";
 import { Faq } from "@/components/faq";
+import { brand } from "@/config/brand";
 import { Mascot } from "@/components/mascot";
 import { Notices } from "@/components/notices";
 import { Stats } from "@/components/chart";
@@ -43,15 +44,34 @@ export function RealHelp() {
     <p className="mt-16 text-muted">¿Necesitás otra cosa? <Link href="/marcas#contacto" className="text-brand-ink underline">Escribinos desde acá</Link>.</p></div>;
 }
 
-const S = (): [string, string[]][] => [
+const UPDATED = "26 de diciembre de 2026";
+type Block = [string, string[]];
+const terms = (): Block[] => [
   payOn ? ["Compras y devoluciones", ["El fan paga el precio final por Mercado Pago. Regaloot compra el producto y lo manda a la sucursal que eligió el streamer.", "Podés arrepentirte desde el enlace de seguimiento. Antes de que compremos el producto, se devuelve el total en el momento. Después, el equipo revisa el pedido y te responde ahí mismo. Esto no limita los derechos que te da la ley de defensa del consumidor.", "Si no conseguimos el producto o el envío falla, devolvemos el total."]] : ["Qué se puede hacer hoy", ["Los fans proponen productos y los streamers arman su lista. No hay compras, cobros ni envíos."]],
-  ["Qué datos guardamos", ["De quien pide: el usuario del streamer, el producto y un número al azar en una cookie, para no contar dos veces el mismo pedido. No pedimos nombre ni email.", "Del streamer: email, contraseña cifrada, perfil público, redes, fotos y lista.", "De quien escribe desde el formulario de marcas: los datos que completa.", "De quien paga: el nombre o apodo y el mensaje que escribe, y el número de pago de Mercado Pago. El resto de sus datos los trata Mercado Pago.", "Del streamer que recibe regalos: la sucursal de correo y el nombre de quien retira.", "No pedimos domicilio ni guardamos datos de tarjeta."]],
-  ["Quién los ve", ["El perfil, las redes y la lista del streamer son públicos. El email y la sucursal solo los ve el equipo de Regaloot, y cada consulta de la sucursal queda registrada. Para mandar el paquete, el correo recibe la sucursal y el nombre de quien retira. No vendemos datos."]],
-  ["Cuentas", ["Para crear una cuenta hay que ser mayor de 18 años y dueño del canal. Podés borrarla desde «Perfil». Se borran tus datos; de los regalos pagados queda el registro del cobro, sin tu nombre."]],
+  ["Cuentas", ["Para crear una cuenta hay que ser mayor de 18 años y dueño del canal."]],
   ["Conducta", ["No se aceptan insultos, enlaces ni datos de contacto en los pedidos. Podemos ocultar pedidos y suspender perfiles falsos.", "Regaloot no organiza encuentros entre fans y streamers."]],
-  ["Cookies", ["Usamos una para tu sesión, otra para el modo claro u oscuro y otra para los pedidos. Ninguna es publicitaria."]],
 ];
-export function RealLegal() { return <article className="wrap max-w-[820px] pb-24 pt-10"><h1 className="h1">Términos y privacidad</h1><p className="mt-5 text-lg text-muted">Versión Beta. Regaloot es independiente y no está afiliado a Kick.</p>{S().map(([t, p]) => <section key={t} className="mt-11"><h2 className="h3">{t}</h2>{p.map((x) => <p key={x} className="mt-3 text-lg text-muted">{x}</p>)}</section>)}</article>; }
+const privacy = (): Block[] => [
+  ["Quiénes somos", ["Regaloot fue fundada por Martín Gleiser y Santiago Cofman, en Argentina. Somos quienes decidimos cómo se usan los datos de esta página."]],
+  ["Qué datos guardamos", ["De quien pide: el usuario del streamer, el producto y un número al azar, para no contar dos veces el mismo pedido. No pedimos nombre ni email.", "Del streamer: email, contraseña cifrada, perfil público, redes, fotos y lista.", "Del streamer que recibe regalos: la sucursal de correo y el nombre de quien retira.", "De quien escribe desde el formulario de marcas: los datos que completa.", "De quien paga: el nombre o apodo y el mensaje que escribe, y el número de pago de Mercado Pago. El resto de sus datos los trata Mercado Pago.", "No pedimos domicilio ni guardamos datos de tarjeta."]],
+  ["Para qué los usamos", ["Para mostrar los perfiles y las listas, contar los pedidos, comprobar que el canal es del streamer, mandar los regalos y responder consultas. No los usamos para publicidad ni los vendemos."]],
+  ["Dirección de internet", ["Usamos tu dirección de internet (IP) para frenar abusos. En nuestra base solo guardamos un código hecho a partir de ella. Los códigos viejos se borran cada tanto de forma automática.", "Las empresas que alojan la página pueden registrar la dirección completa y datos del navegador, según sus propias políticas."]],
+  ["Quién los ve", ["El perfil, las redes y la lista del streamer son públicos. El email y la sucursal solo los ve el equipo de Regaloot, y cada consulta de la sucursal queda registrada.", "Para mandar el paquete, el correo recibe la sucursal y el nombre de quien retira."]],
+  ["Dónde se guardan", ["La página funciona en Render y los datos se guardan en Supabase. Los pagos los procesa Mercado Pago.", "El servidor de la página está en Estados Unidos. Al usar Regaloot, tus datos pueden guardarse o procesarse fuera de Argentina."]],
+  ["Cuánto tiempo", ["Cuenta, fotos y lista del streamer: hasta que borre la cuenta. Si alguien sube una foto y no termina de crear la cuenta, la foto se borra más adelante de forma automática.", "Pedidos de los fans: mientras exista la lista, o hasta que los borremos.", "Mensajes de marcas: mientras hagan falta para responder, o hasta que nos pidas que los borremos.", "Pagos: el tiempo que exijan las leyes."]],
+  ["Tus derechos", ["Podés pedir ver tus datos, corregirlos, actualizarlos o borrarlos. Es gratis. Los pedidos para ver tus datos los respondemos dentro de los 10 días corridos, y los de corregir o borrar, dentro de los 5 días hábiles.", "El streamer puede borrar su cuenta desde «Perfil». Se borran su perfil, su lista, sus fotos y su email; de los regalos pagados queda el registro del cobro, sin su nombre.", "Si no te respondemos, podés hacer la denuncia ante la Agencia de Acceso a la Información Pública, que controla la ley 25.326 de datos personales."]],
+  ["Menores de edad", ["Las cuentas son para mayores de 18 años. Si creés que un menor nos dejó sus datos, avisanos y los borramos."]],
+  ["Cookies", ["Usamos una para tu sesión, que dura 7 días, otra para el modo claro u oscuro y otra para los pedidos, que duran un año. Ninguna es publicitaria."]],
+  ["Cambios", ["Si cambiamos algo importante, lo vamos a avisar en esta página y vamos a actualizar la fecha de arriba."]],
+];
+const Blocks = ({ list }: { list: Block[] }) => list.map(([t, p]) => <section key={t} className="mt-9"><h3 className="h3">{t}</h3>{p.map((x) => <p key={x} className="mt-3 text-lg text-muted">{x}</p>)}</section>);
+export function RealLegal() {
+  return <article className="wrap max-w-[820px] pb-24 pt-10"><h1 className="h1">Términos y privacidad</h1><p className="mt-5 text-lg text-muted">Última actualización: {UPDATED}. Versión Beta. Regaloot es independiente y no está afiliado a Kick.</p>
+    <nav aria-label="En esta página" className="mt-7 flex flex-wrap gap-2.5"><a href="#terminos" className="chip">Términos</a><a href="#privacidad" className="chip">Privacidad</a><a href="#contacto" className="chip">Contacto</a></nav>
+    <section id="terminos" className="mt-14 scroll-mt-20"><h2 className="h2">Términos de uso</h2><Blocks list={terms()} /></section>
+    <section id="privacidad" className="mt-16 scroll-mt-20 border-t pt-12"><h2 className="h2">Política de privacidad</h2><Blocks list={privacy()} /></section>
+    <section id="contacto" className="mt-9 scroll-mt-20"><h3 className="h3">Contacto</h3><p className="mt-3 text-lg text-muted">Para consultas sobre tus datos o estos términos, {brand.contact ? <>escribinos a <a href={`mailto:${brand.contact}`} className="text-brand-ink underline">{brand.contact}</a>.</> : <><Link href="/marcas#contacto" className="text-brand-ink underline">escribinos desde el formulario</Link>.</>}</p></section></article>;
+}
 
 export async function RealAdmin() {
   const db = (await store.read()), n: [string, number, string][] = [["Contraseñas para restablecer", db.users.filter((x) => x.resetAsk).length, "usuarios"], ["Regalos para comprar o devolver", db.gifts.filter((g) => ["pagado", "devolviendo"].includes(g.state) || (!!g.asked && g.state !== "reembolsado")).length, "regalos"], ["Canales para verificar", db.creators.filter((c) => c.proof && !c.suspended).length, "usuarios"], ["Reportes de perfiles", db.reports.filter((r) => r.status === "abierto").length, "moderacion"], ["Solicitudes nuevas", db.leads.filter((l) => l.status === "nueva").length, "solicitudes"]];

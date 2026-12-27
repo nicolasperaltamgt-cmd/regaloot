@@ -60,7 +60,7 @@ export type Report = { id: string; handle: string; reason: string; at: number; s
 export type Notice = { id: string; handle: string; text: string; href: string; at: number; read: boolean };
 export type AlertEvt = { id: string; handle: string; fan: string; product: string; photo: string; message: string; at: number };
 export type Audit = { id: string; at: number; actor: string; action: string; target: string };
-export type Media = { id: string; owner: string; private: boolean; mime: string; data: string };
+export type Media = { id: string; at?: number; owner: string; private: boolean; mime: string; data: string };
 export type Finance = {
   service: number; shipCharge: number; shipCost: number; processing: number; tax: number; returns: number; sponsorship: number; allowNegative: boolean;
 };
