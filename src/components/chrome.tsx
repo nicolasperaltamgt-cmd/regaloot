@@ -25,11 +25,14 @@ export function Header({ who, real }: { who: Who; real?: boolean }) {
   useEffect(() => set(false), [path]);
   // En la portada, el encabezado toma el color de la pantalla que tiene debajo.
   useEffect(() => { if (!home) return; const f = () => setTone([...document.querySelectorAll<HTMLElement>("[data-scene]")].find((s) => { const r = s.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; })?.dataset.scene); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [home]);
+  // Mientras se ve el logo grande de la portada, el del menú se esconde para no repetirlo.
+  const [big, setBig] = useState(home), hide = home && big && !open;
+  useEffect(() => { if (!home) return; const f = () => setBig((document.querySelector(".hero-logo")?.getBoundingClientRect().bottom ?? 0) > 72); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [home]);
   useEffect(() => { document.documentElement.style.overflow = open ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [open]);
   return (
     <header data-tone={tone} data-theme={tone === "d" ? "dark" : undefined} className="site-head sticky top-0 z-50">
       <div className="wrap flex h-16 items-center gap-2 lg:h-[72px]">
-        <Link href="/" aria-label="Regaloot Beta, inicio" className="mr-auto"><Logo /></Link>
+        <Link href="/" aria-label="Regaloot Beta, inicio" className={`mr-auto transition-[opacity,visibility] duration-300 ${hide ? "invisible opacity-0" : ""}`}><Logo /></Link>
         <nav aria-label="Principal" className="hidden items-center xl:flex">{links.map(([h, t]) => <Link key={h} href={h} className="rounded-xl px-4 py-2.5 font-medium hover:bg-surface aria-[current=page]:text-brand-ink" aria-current={path === h ? "page" : undefined}>{t}</Link>)}</nav>
         {!home && <span className="hidden sm:block"><ThemeBtn /></span>}
         {who ? <Link href={who.home} className="btn btn-ink btn-sm hidden whitespace-nowrap sm:inline-flex">Mi panel</Link> : <><Link href="/ingresar" className="btn btn-sm hidden hover:bg-surface sm:inline-flex">Ingresar</Link><Link href="/crear" className="btn btn-main btn-sm hidden whitespace-nowrap sm:inline-flex">Creá tu Regaloot</Link></>}

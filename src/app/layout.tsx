@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Gabarito, Onest } from "next/font/google";
+import { Gabarito, Inter, Onest } from "next/font/google";
 import { cookies } from "next/headers";
 import { brand } from "@/config/brand";
 import { Toaster } from "@/components/ui";
@@ -8,6 +8,8 @@ import "./globals.css";
 
 const display = Gabarito({ subsets: ["latin"], variable: "--f-display" });
 const body = Onest({ subsets: ["latin"], variable: "--f-body" });
+/** Títulos de la portada. */
+const big = Inter({ subsets: ["latin"], variable: "--f-big" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3210"),
@@ -21,7 +23,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function Root({ children }: { children: React.ReactNode }) {
   const t = (await cookies()).get("tema")?.value === "light" ? "light" : "dark";
   return (
-    <html lang="es-AR" data-theme={t} data-scroll-behavior="smooth" className={`${display.variable} ${body.variable}`}>
+    <html lang="es-AR" data-theme={t} data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${big.variable}`}>
       <body><a href="#contenido" className="btn btn-main sr-only left-4 top-4 z-[100] focus:not-sr-only focus:fixed">Ir al contenido</a>{children}<Toaster /><Pwa /></body>
     </html>
   );

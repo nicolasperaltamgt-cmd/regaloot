@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { Armchair, Check, ExternalLink, Gamepad2, Gift, Headphones, Heart, Keyboard, LoaderCircle, Mic, Mouse, Plus, Shirt, Sun, Trash2, X } from "lucide-react";
+import { Armchair, Check, ExternalLink, Gamepad2, Gift, Headphones, Heart, Keyboard, LoaderCircle, Mic, Mouse, Plus, Sun, Ticket, Trash2, X } from "lucide-react";
 import type { AskView } from "@/domain/asks";
 import { ars } from "@/domain/finance";
 import type { BoardItem } from "@/domain/gifts";
@@ -10,7 +10,7 @@ import { addToList, answerAsk, ask, deleteAccount } from "@/server/actions";
 import { useUrl } from "./share";
 import { Act, CopyBtn, Empty, Modal, useAct } from "./ui";
 
-const IDEAS = [["Auriculares", Headphones], ["Teclado", Keyboard], ["Mouse", Mouse], ["Micrófono", Mic], ["Silla", Armchair], ["Luces LED", Sun], ["Joystick", Gamepad2], ["Remera", Shirt]] as const;
+const IDEAS = [["Auriculares", Headphones], ["Teclado", Keyboard], ["Mouse", Mouse], ["Micrófono", Mic], ["Silla", Armchair], ["Luces LED", Sun], ["Joystick", Gamepad2], ["Gift card", Ticket]] as const;
 const people = (n: number) => (n === 1 ? "1 persona lo pidió" : `${n} personas lo pidieron`);
 type Sent = { handle: string; name: string | null; item: string; count: number };
 
@@ -27,7 +27,7 @@ export function AskForm({ to, init = "", known = [] }: { to?: { handle: string; 
     {!to && <div><label className="label" htmlFor={`${id}w`}>¿Para qué streamer?</label><div className="field flex items-center focus-within:border-brand-ink"><span className="text-muted">@</span><input id={`${id}w`} required maxLength={26} autoCapitalize="none" autoComplete="off" spellCheck={false} list={`${id}l`} placeholder="su usuario" className="w-full bg-transparent pl-1 outline-none" value={who} onChange={(e) => setW(e.target.value.replace(/^@/, ""))} /></div><datalist id={`${id}l`}>{known.map((c) => <option key={c.handle} value={c.handle}>{c.name}</option>)}</datalist><p className="hint mt-1.5">Usá el nombre de su canal. Puede no estar en Regaloot todavía.</p></div>}
     <div><label className="label" htmlFor={`${id}i`}>¿Qué le regalarías{to ? ` a ${to.name}` : ""}?</label><input id={`${id}i`} required minLength={3} maxLength={80} autoComplete="off" placeholder="Producto, marca o modelo" className="field" value={item} onChange={(e) => setI(e.target.value)} />
       <div className="mt-2.5 grid grid-cols-4 gap-2 max-[359px]:grid-cols-2">{IDEAS.map(([x, I]) => <button key={x} type="button" className="grid min-h-[74px] place-items-center content-center gap-1.5 rounded-2xl border-[1.5px] bg-raised text-[12px] font-semibold leading-none transition active:scale-95 aria-pressed:border-brand-ink aria-pressed:bg-info-bg sm:text-sm" aria-pressed={item === x} onClick={() => setI(x)}><I size={25} strokeWidth={1.7} className="text-brand-ink" aria-hidden />{x}</button>)}</div>
-      {item.trim().length > 2 && <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-brand-ink underline" target="_blank" rel="noopener noreferrer" href={`https://listado.mercadolibre.com.ar/${encodeURIComponent(item.trim().replace(/\s+/g, "-"))}`}><ExternalLink size={18} />Buscar el modelo en Mercado Libre</a>}</div>
+      {/gift ?card/i.test(item) ? <p className="hint mt-3">Escribí de qué la querés. Por ejemplo: gift card de Rappi o de Steam.</p> : item.trim().length > 2 && <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-brand-ink underline" target="_blank" rel="noopener noreferrer" href={`https://listado.mercadolibre.com.ar/${encodeURIComponent(item.trim().replace(/\s+/g, "-"))}`}><ExternalLink size={18} />Buscar el modelo en Mercado Libre</a>}</div>
     {err && <p role="alert" className="rounded-2xl bg-bad-bg p-4 font-medium text-bad">{err}</p>}
     <button className="btn btn-main min-h-14 text-lg" disabled={busy}>{busy ? <LoaderCircle size={20} className="animate-spin" /> : <Gift size={20} />}Enviar pedido</button>
     <p className="hint -mt-2">Pedirlo es gratis: ahora no se te cobra nada.</p>
